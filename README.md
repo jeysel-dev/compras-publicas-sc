@@ -20,14 +20,14 @@ Projeto end-to-end de **Analytics Engineering** que ingere dados abertos de cont
 
 ```mermaid
 flowchart LR
-    PORTAL["Portal da Transparência SC<br/>(CSV de contratos)"] -->|HEAD ETag + retry/timeout<br/>CLI Go (ingest) + quarentena| RAW[("PostgreSQL<br/>raw.contratos")]
+    PORTAL["Portal da Transparência SC<br/>(CSV de contratos)"] -->|"HEAD ETag + retry/timeout<br/>CLI Go (ingest) + quarentena"| RAW[("PostgreSQL<br/>raw.contratos")]
     RAW --> STG["dbt: staging<br/>stg_contratos (corte 2016+, flags)<br/>stg_dim_datas (date_spine)"]
     STG --> INT["dbt: intermediate<br/>regras de negócio, macros<br/>e agregações por dimensão"]
     INT --> DIMS[("marts: dims & facts<br/>dim_orgaos · dim_fornecedores<br/>dim_modalidades · dim_ramos<br/>dim_datas · fct_contratos<br/>fct_aditivos · fct_contratos_ramo")]
     INT --> MARTS[("marts: analíticos<br/>mart_contratos_temporal<br/>mart_escalada_custo<br/>mart_concentracao_fornecedor<br/>mart_diversidade_vencedores")]
     DIMS --> API["Go 1.26 (chi + Huma v2 + html/template)<br/>/api/v1/* (pgx/v5 + sqlc + cache TTL)"]
     MARTS --> API
-    WEB["Vite + TypeScript<br/>+ ECharts 6"] -->|embed.FS embutido<br/>distroless ~27,5 MB| API
+    WEB["Vite + TypeScript<br/>+ ECharts 6"] -->|"embed.FS embutido<br/>distroless ~27,5 MB"| API
     API --> K3S["k3s + Argo CD (GitOps)<br/>contratos-sc.jeysel.dev"]
 ```
 
