@@ -7,5 +7,5 @@ resources:
   - networkpolicy.yaml
 
 images:
-  - name: ghcr.io/jeysel-dev/compras-publicas-sc/compras-publicas-api
+  - name: ghcr.io/jeysel/compras-publicas-sc/compras-publicas-api
     newTag: latest

@@ -16,6 +16,6 @@ resources:
 # Produção continua com promoção manual (ver overlays/production, sem
 # automated/selfHeal, spec 015).
 images:
-- name: ghcr.io/jeysel-dev/compras-publicas-sc/compras-publicas-api
-  newName: ghcr.io/jeysel-dev/compras-publicas-sc/compras-publicas-api
+- name: ghcr.io/jeysel/compras-publicas-sc/compras-publicas-api
+  newName: ghcr.io/jeysel/compras-publicas-sc/compras-publicas-api
   newTag: 91c2bfb

@@ -23,7 +23,7 @@ spec:
         - name: ghcr-pull-secret
       containers:
         - name: compras-publicas-api
-          image: ghcr.io/jeysel-dev/compras-publicas-sc/compras-publicas-api:latest
+          image: ghcr.io/jeysel/compras-publicas-sc/compras-publicas-api:latest
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
