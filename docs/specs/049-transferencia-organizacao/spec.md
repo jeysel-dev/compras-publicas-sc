@@ -4,7 +4,7 @@
 [ ] Nova feature  [x] Melhoria  [ ] Bug fix  [ ] Refatoração  [ ] Spec retroativa
 
 ## Status
-[ ] draft  [x] em implementação  [ ] implementado  [ ] arquivado
+[ ] draft  [ ] em implementação  [x] implementado  [ ] arquivado
 
 ## Resumo
 Transferir `jeysel/compras-publicas-sc` para `jeysel-dev/compras-publicas-sc` e

@@ -1,6 +1,6 @@
 # Tasks — Spec 049 (transferencia-organizacao)
 
-Status: [ ] draft  [x] aprovado em 12/12/2026  [x] em execução  [ ] concluído
+Status: [ ] draft  [x] aprovado em 12/12/2026  [ ] em execução  [x] concluído em 12/12/2026
 
 Commit, push e merge são gesto humano, fora destas tarefas.
 
@@ -42,7 +42,7 @@ Aceite:
   12/12/2026.
 Parar antes de commit: sim.
 
-### T4 — [ ] Validar staging após o merge
+### T4 — [x] Validar staging após o merge
 Nível: médio. Depende do merge desta branch.
 Caminhos: `deploy/k8s/overlays/staging/kustomization.yaml` (alterado pelo CI).
 Aceite:
@@ -51,7 +51,7 @@ Aceite:
 - Pod de staging com essa imagem → `Ready`, sem `ImagePullBackOff`.
 Parar antes de commit: sim.
 
-### T5 — [ ] Republicar o dbt docs
+### T5 — [x] Republicar o dbt docs
 Nível: baixo.
 Caminhos: nenhum arquivo.
 Aceite:
@@ -60,7 +60,7 @@ Aceite:
   → `200`.
 Parar antes de commit: sim.
 
-### T6 — [ ] Ajustar o repositório de infra privado
+### T6 — [x] Ajustar o repositório de infra privado
 Nível: alto (mexe na origem do deploy e na ingestão).
 Caminhos: nenhum arquivo deste repositório; detalhes no repositório de infra.
 Aceite:
@@ -68,7 +68,7 @@ Aceite:
 - A ingestão usa a imagem `pipeline` do endereço novo → `docker pull` com sucesso.
 Parar antes de commit: sim.
 
-### T7 — [ ] Promover produção
+### T7 — [x] Promover produção
 Nível: alto. Depende de T4 e T6.
 Caminhos: `deploy/k8s/overlays/production/kustomization.yaml`.
 Aceite:
