@@ -1,10 +1,10 @@
 module github.com/jeysel-dev/compras-publicas-sc/api
 
-go 1.26.0
+go 1.26.10
 
 require (
-	github.com/danielgtaylor/huma/v2 v2.32.0
-	github.com/go-chi/chi/v5 v5.4.0
+	github.com/danielgtaylor/huma/v2 v2.41.0
+	github.com/go-chi/chi/v5 v5.5.0
 	github.com/jackc/pgx/v5 v5.13.0
 )
 
