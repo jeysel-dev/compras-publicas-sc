@@ -27,16 +27,16 @@ flowchart LR
     INT --> MARTS[("marts: analíticos<br/>mart_contratos_temporal<br/>mart_escalada_custo<br/>mart_concentracao_fornecedor<br/>mart_diversidade_vencedores")]
     DIMS --> API["Go 1.26 (chi + Huma v2 + html/template)<br/>/api/v1/* (pgx/v5 + sqlc + cache TTL)"]
     MARTS --> API
-    WEB["Vite + TypeScript<br/>+ ECharts 6"] -->|"embed.FS embutido<br/>distroless ~27,5 MB"| API
+    WEB["Vite + TypeScript<br/>+ ECharts 6"] -->|"embed.FS embutido<br/>imagem distroless"| API
     API --> K3S["k3s + Argo CD (GitOps)<br/>contratos-sc.jeysel.dev"]
 ```
 
 | Camada | Tecnologia | Responsabilidade |
 |---|---|---|
-| **Ingestão** | Go 1.26 (`ingest/`, `pgx.CopyFrom`) + Bash/dbt | CLI estático (`process`, `upsert` e `gen-seed`, ~8,9 MB) com validação tolerante de schema, reparo de aspas fora de RFC 4180, quarentena cumulativa e upsert transacional |
+| **Ingestão** | Go 1.26 (`ingest/`, `pgx.CopyFrom`) + Bash/dbt | CLI estático (`process`, `upsert` e `gen-seed`) com validação tolerante de schema, reparo de aspas fora de RFC 4180, quarentena cumulativa e upsert transacional |
 | **Warehouse** | PostgreSQL 16 (prod/CI) · 17 (dev local) | Schemas isolados (`raw`, `staging`, `intermediate`, `marts`, `control`) com índices nos marts |
 | **Transformação & Qualidade** | dbt-core 1.12 (`dbt-postgres` 1.11) + `sqlfluff` | Modelagem em camadas, macros reutilizáveis (`normalizar_modalidade`, `classificar_ramo_atividade`), `vars` de outliers e testes genéricos/singulares |
-| **Serving & Frontend** | Go 1.26 (`chi` + `Huma v2` + `pgx/v5` + `sqlc` + `html/template`) + Vite/TS/ECharts 6 | Binário único `distroless/static` (~27,5 MB) com `embed.FS`, 7 páginas analíticas, OpenAPI 3.1 automático, streaming direto de `pgx.Rows` e cache TTL thread-safe |
+| **Serving & Frontend** | Go 1.26 (`chi` + `Huma v2` + `pgx/v5` + `sqlc` + `html/template`) + Vite/TS/ECharts 6 | Binário único em imagem `distroless/static` ([medições](#medições-da-migração-para-go)) com `embed.FS`, 7 páginas analíticas, OpenAPI 3.1 automático, streaming direto de `pgx.Rows` e cache TTL thread-safe |
 | **CI/CD & Deploy** | GitHub Actions + GHCR + GitHub Pages + k3s + Argo CD | `dbt build`, `sqlfluff`, `go test -race` (unitários + integração em Postgres 16 real), build TS/Vite, smoke test e publicação de `dbt docs` |
 
 ---
@@ -77,7 +77,17 @@ O núcleo analítico vive em [`dbt/`](dbt/), seguindo a arquitetura `staging →
 | **Suíte de integração contra Postgres real no CI** | Garante que dbt (`seed` + `build` + testes), ingestão e API (`go test -race -tags=integration`) validam o contrato completo sem mocks | [Spec 033](docs/specs/033-suite-testes-automatizada/spec.md) |
 | **Consolidação 13 → 7 páginas + agregação SQL server-side** | Unifica gráficos/tabelas por domínio (com redirects `308`), reduz payload de ~15 MB para ~1 KB, troca pizza por barra empilhada 100% e adiciona exportação CSV | [ADR-001](docs/adr/001-consolidacao-dashboard-dataviz-e-agregacao-sql.md) |
 | **Atualização incremental via upsert do Portal (`upsert_csv.py` → `ingest/` Go)** | Substitui o antigo endpoint CKAN (descontinuado em 404) por upsert idempotente `(cdunidadegestora, nucontrato)` com `pgx.CopyFrom` | [Spec 039](docs/specs/039-estrategia-atualizacao-dados-portal/spec.md) · [Spec 046](docs/specs/046-cli-ingestao-go/spec.md) |
-| **Migração da API FastAPI → Go (`distroless/static`)** | Motivada por `OOMKilled` em `/api/v1/escalada-custo` sob 512Mi: reduz imagem Docker de 372 MB para 27,5 MB (−92,6%), RAM em streaming para ~8 MiB (limites k3s `128Mi/1Gi` → `32Mi/256Mi`) e startup para ~0,1s, mantendo 100% do contrato OpenAPI 3.1 (`Huma v2`) e SQL explícito (`sqlc` + `pgx/v5`) | [Spec 047](docs/specs/047-serving-api-go/spec.md) · [ADR-002](docs/adr/002-migracao-serving-api-fastapi-para-go.md) |
+| **Migração da API e da ingestão de Python para Go 1.26 (`distroless/static`)** | Eficiência: menor uso de recursos (memória e imagem), binário compilado estático, menor superfície de ataque (distroless sem shell, non-root, `readOnlyRootFilesystem`) e mais vazão por CPU, mantendo o contrato OpenAPI 3.1 (`Huma v2`) e SQL explícito (`sqlc` + `pgx/v5`). Resultados em [Medições da migração para Go](#medições-da-migração-para-go) | [Spec 046](docs/specs/046-cli-ingestao-go/spec.md) · [Spec 047](docs/specs/047-serving-api-go/spec.md) · [ADR-002](docs/adr/002-migracao-serving-api-fastapi-para-go.md) |
+
+### Medições da migração para Go
+
+API em Python/FastAPI → API em Go, medidas em 12/12/2026:
+
+- **Imagem da API:** 261,4 MB → 19,4 MB descomprimida; 89,8 MB → 6,8 MB no registry (imagens publicadas no GHCR).
+- **Memória ociosa:** 46,4 MiB → 3,7 MiB (local, 30 s após subir, 1 CPU, limite de 512 MiB).
+- **Pico de memória:** 104 MiB → 44 MiB sob a mesma carga local (5 endpoints, 20 conexões, 1 CPU).
+- **Vazão de `escalada-custo` com 5.000 linhas:** 31 → 55 requisições/s, com p95 de 671 ms → 497 ms (carga local, 1 CPU).
+- **Em produção (só a versão Go):** sem carga gerada, cada réplica usou 25 MiB durante 10 minutos (versão `91c2bfb`).
 
 ---
 

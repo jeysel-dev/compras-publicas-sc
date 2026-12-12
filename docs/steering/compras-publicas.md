@@ -11,6 +11,12 @@ de infra" do `CLAUDE.md` na raiz. Para decisões, incidentes e o estado real
 de cada deploy, `CLAUDE.md` é a fonte de verdade; este documento descreve a
 arquitetura em regime, não o histórico de como ela chegou lá.
 
+> **Migração para Go (2026-12-12):** a API e a ingestão rodam em Go 1.26; os
+> trechos abaixo que citam FastAPI, Jinja2, `api/app/*` e `process_csv.py`
+> descrevem a versão anterior e ainda não foram revisados. Decisão:
+> [ADR-002](../adr/002-migracao-serving-api-fastapi-para-go.md), que também
+> traz os números de imagem, memória, startup e vazão.
+
 ## Fluxo de dados
 
 ```
