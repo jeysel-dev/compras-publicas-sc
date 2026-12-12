@@ -19,5 +19,5 @@ replicas:
 # automaticamente; newTag deve ser um SHA já validado em staging.
 images:
   - name: ghcr.io/jeysel/compras-publicas-sc/compras-publicas-api
-    newName: ghcr.io/jeysel-dev/compras-publicas-sc/compras-publicas-api
-    newTag: "91c2bfb"
+    newName: ghcr.io/jeysel/compras-publicas-sc/compras-publicas-api
+    newTag: "7ee6d80"
