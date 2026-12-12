@@ -1,3 +1,7 @@
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-500.css";
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/inter/latin-700.css";
 import { renderEscaladaCusto, type TipoVariacao } from "./charts/escalada-custo";
 import { renderDiversidadeVencedores } from "./charts/diversidade-vencedores";
 import { renderContratosTemporal } from "./charts/contratos-temporal";

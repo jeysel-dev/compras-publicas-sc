@@ -73,6 +73,11 @@ func NewRouter(pool *pgxpool.Pool, renderer *webpages.Renderer, cacheTTL time.Du
 		fileServer.ServeHTTP(w, req)
 	}))
 
+	// Navegadores e a página /docs pedem /favicon.ico na raiz.
+	r.Get("/favicon.ico", func(w http.ResponseWriter, req *http.Request) {
+		http.Redirect(w, req, "/static/favicon.svg", http.StatusPermanentRedirect)
+	})
+
 	// 7 páginas consolidadas em html/template.
 	for _, p := range webpages.Pages {
 		r.Get(p.Path, renderer.Handler(p))

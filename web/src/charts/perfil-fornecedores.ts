@@ -74,7 +74,7 @@ export async function renderPerfilFornecedores(
           ].join("<br/>");
         },
       },
-      grid: { left: 8, right: mobile ? 115 : 195, top: 12, bottom: 36, containLabel: true },
+      grid: { left: 8, right: mobile ? 115 : 195, top: mobile ? 12 : 36, bottom: 36, containLabel: true },
       xAxis: {
         type: "value",
         name: mobile ? undefined : "Fornecedores",

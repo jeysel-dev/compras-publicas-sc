@@ -81,7 +81,7 @@ export async function renderPerfilOrgaos(
           ].join("<br/>");
         },
       },
-      grid: { left: 8, right: mobile ? 84 : 130, top: 12, bottom: 32, containLabel: true },
+      grid: { left: 8, right: mobile ? 84 : 130, top: mobile ? 12 : 36, bottom: 32, containLabel: true },
       xAxis: {
         type: "value",
         name: mobile ? undefined : "Órgãos",

@@ -50,7 +50,7 @@ function renderSazonalidadeMensal(containerId: string, serie: ContratosTemporal[
           return `<strong>${primeiro.name ?? ""}</strong><br/>Contratos assinados: <strong>${Number(primeiro.value ?? 0).toLocaleString("pt-BR")}</strong>`;
         },
       },
-      grid: { left: mobile ? 8 : 24, right: 16, top: 16, bottom: 32, containLabel: true },
+      grid: { left: mobile ? 8 : 24, right: 16, top: mobile ? 16 : 40, bottom: 32, containLabel: true },
       xAxis: {
         type: "category",
         data: NOMES_MES,
@@ -145,7 +145,7 @@ export async function renderContratosTemporal(
           ].join("<br/>");
         },
       },
-      grid: { left: mobile ? 8 : 24, right: 20, top: 20, bottom: 32, containLabel: true },
+      grid: { left: mobile ? 8 : 24, right: 20, top: mobile ? 20 : 40, bottom: 32, containLabel: true },
       xAxis: {
         type: "category",
         data: serie.map(periodoLabel),
