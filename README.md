@@ -25,7 +25,7 @@ flowchart LR
     STG --> INT["dbt: intermediate<br/>regras de negócio, macros<br/>e agregações por dimensão"]
     INT --> DIMS[("marts: dims & facts<br/>dim_orgaos · dim_fornecedores<br/>dim_modalidades · dim_ramos<br/>dim_datas · fct_contratos<br/>fct_aditivos · fct_contratos_ramo")]
     INT --> MARTS[("marts: analíticos<br/>mart_contratos_temporal<br/>mart_escalada_custo<br/>mart_concentracao_fornecedor<br/>mart_diversidade_vencedores")]
-    DIMS --> API["Go 1.24 (chi + Huma v2 + html/template)<br/>/api/v1/* (pgx/v5 + sqlc + cache TTL)"]
+    DIMS --> API["Go 1.26 (chi + Huma v2 + html/template)<br/>/api/v1/* (pgx/v5 + sqlc + cache TTL)"]
     MARTS --> API
     WEB["Vite + TypeScript<br/>+ ECharts 6"] -->|embed.FS embutido<br/>distroless ~27,5 MB| API
     API --> K3S["k3s + Argo CD (GitOps)<br/>contratos-sc.jeysel.dev"]
@@ -33,10 +33,10 @@ flowchart LR
 
 | Camada | Tecnologia | Responsabilidade |
 |---|---|---|
-| **Ingestão** | Go 1.24 (`ingest/`, `pgx.CopyFrom`) + Bash/dbt | CLI estático (`process`, `upsert` e `gen-seed`, ~8,9 MB) com validação tolerante de schema, reparo de aspas fora de RFC 4180, quarentena cumulativa e upsert transacional |
+| **Ingestão** | Go 1.26 (`ingest/`, `pgx.CopyFrom`) + Bash/dbt | CLI estático (`process`, `upsert` e `gen-seed`, ~8,9 MB) com validação tolerante de schema, reparo de aspas fora de RFC 4180, quarentena cumulativa e upsert transacional |
 | **Warehouse** | PostgreSQL 16 (prod/CI) · 17 (dev local) | Schemas isolados (`raw`, `staging`, `intermediate`, `marts`, `control`) com índices nos marts |
 | **Transformação & Qualidade** | dbt-core 1.9 (`dbt-postgres`) + `sqlfluff` | Modelagem em camadas, macros reutilizáveis (`normalizar_modalidade`, `classificar_ramo_atividade`), `vars` de outliers e testes genéricos/singulares |
-| **Serving & Frontend** | Go 1.24 (`chi` + `Huma v2` + `pgx/v5` + `sqlc` + `html/template`) + Vite/TS/ECharts 6 | Binário único `distroless/static` (~27,5 MB) com `embed.FS`, 7 páginas analíticas, OpenAPI 3.1 automático, streaming direto de `pgx.Rows` e cache TTL thread-safe |
+| **Serving & Frontend** | Go 1.26 (`chi` + `Huma v2` + `pgx/v5` + `sqlc` + `html/template`) + Vite/TS/ECharts 6 | Binário único `distroless/static` (~27,5 MB) com `embed.FS`, 7 páginas analíticas, OpenAPI 3.1 automático, streaming direto de `pgx.Rows` e cache TTL thread-safe |
 | **CI/CD & Deploy** | GitHub Actions + GHCR + GitHub Pages + k3s + Argo CD | `dbt build`, `sqlfluff`, `go test -race` (unitários + integração em Postgres 16 real), build TS/Vite, smoke test e publicação de `dbt docs` |
 
 ---
@@ -106,8 +106,8 @@ compras-publicas-sc/
 │   ├── seeds/               # CSV base dos contratos + schema
 │   ├── tests/               # Asserts SQL (invariantes de negócio e cobertura)
 │   └── scripts/             # ingest.sh (orquestra o CLI Go + dbt)
-├── ingest/                  # CLI Go 1.24 estático (process · upsert via pgx.CopyFrom · gen-seed)
-├── api/                     # Serving API Go 1.24 (chi + Huma v2 + sqlc + html/template + embed.FS)
+├── ingest/                  # CLI Go 1.26 estático (process · upsert via pgx.CopyFrom · gen-seed)
+├── api/                     # Serving API Go 1.26 (chi + Huma v2 + sqlc + html/template + embed.FS)
 ├── web/                     # Frontend Vite + TypeScript + ECharts 6 (embutido em api/webembed/static)
 ├── deploy/k8s/              # Deployment/Service/NetworkPolicy + overlays staging/production
 └── docs/                    # Specs SDD (docs/specs/), steering (docs/steering/) e constitution

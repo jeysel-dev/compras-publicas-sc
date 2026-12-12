@@ -62,7 +62,7 @@ jobs:
       - name: Instala Go (gerador de seed — spec 046)
         uses: actions/setup-go@v5
         with:
-          go-version: "1.24"
+          go-version: "1.26"
 
       # Fixture Python removida na migração para Go (ADR-002); a fonte de
       # verdade do seed de teste é ingest/internal/seedgen (`ingest gen-seed`).

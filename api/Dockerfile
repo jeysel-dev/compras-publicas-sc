@@ -3,7 +3,7 @@
 #
 # Multi-stage:
 #   1. node:22-slim         -> builda o frontend (web/) com Vite
-#   2. golang:1.24-alpine   -> embute templates + static via embed.FS e compila
+#   2. golang:1.26-alpine   -> embute templates + static via embed.FS e compila
 #                              binário estático (CGO_ENABLED=0)
 #   3. distroless/static    -> imagem mínima (~20 MB), non-root (UID 1000),
 #                              compatível com readOnlyRootFilesystem: true no k3s
@@ -19,7 +19,7 @@ COPY web/ ./
 RUN npm run build
 
 # ─────────────────────────────────────────────────────────────────────────────
-FROM golang:1.24-alpine AS go-build
+FROM golang:1.26-alpine AS go-build
 
 WORKDIR /src/api
 COPY api/go.mod api/go.sum ./
