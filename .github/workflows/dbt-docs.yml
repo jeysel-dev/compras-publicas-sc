@@ -60,7 +60,7 @@ jobs:
         run: pip install dbt-core==1.9.* dbt-postgres==1.9.*
 
       - name: Instala Go (gerador de seed — spec 046)
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version: "1.26"
 
