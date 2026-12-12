@@ -17,5 +17,5 @@ resources:
 # automated/selfHeal, spec 015).
 images:
 - name: ghcr.io/jeysel-dev/compras-publicas-sc/compras-publicas-api
-  newName: ghcr.io/jeysel/compras-publicas-sc/compras-publicas-api
-  newTag: 2383a58
+  newName: ghcr.io/jeysel-dev/compras-publicas-sc/compras-publicas-api
+  newTag: 0f52178
