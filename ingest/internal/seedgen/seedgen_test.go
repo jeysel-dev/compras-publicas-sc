@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/jeysel-dev/compras-publicas-sc/ingest/internal/normalizer"
+	"github.com/jeysel/compras-publicas-sc/ingest/internal/normalizer"
 )
 
 func TestWriteSeedCSVValidoParaNormalizer(t *testing.T) {

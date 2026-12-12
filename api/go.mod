@@ -1,4 +1,4 @@
-module github.com/jeysel-dev/compras-publicas-sc/api
+module github.com/jeysel/compras-publicas-sc/api
 
 go 1.26.10
 

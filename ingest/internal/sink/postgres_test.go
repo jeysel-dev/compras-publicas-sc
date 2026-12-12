@@ -6,7 +6,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/jeysel-dev/compras-publicas-sc/ingest/internal/normalizer"
+	"github.com/jeysel/compras-publicas-sc/ingest/internal/normalizer"
 )
 
 func TestPostgresSinkUpsertIdempotenteEDryRun(t *testing.T) {

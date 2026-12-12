@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jeysel-dev/compras-publicas-sc/api/internal/config"
-	"github.com/jeysel-dev/compras-publicas-sc/api/internal/db"
-	"github.com/jeysel-dev/compras-publicas-sc/api/internal/webpages"
+	"github.com/jeysel/compras-publicas-sc/api/internal/config"
+	"github.com/jeysel/compras-publicas-sc/api/internal/db"
+	"github.com/jeysel/compras-publicas-sc/api/internal/webpages"
 )
 
 func setupTestServer(t *testing.T) http.Handler {

@@ -14,8 +14,8 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/jeysel-dev/compras-publicas-sc/api/internal/httpapi/handlers"
-	"github.com/jeysel-dev/compras-publicas-sc/api/internal/webpages"
+	"github.com/jeysel/compras-publicas-sc/api/internal/httpapi/handlers"
+	"github.com/jeysel/compras-publicas-sc/api/internal/webpages"
 )
 
 const healthCheckTimeout = 3 * time.Second

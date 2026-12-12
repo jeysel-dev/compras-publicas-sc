@@ -10,10 +10,10 @@ import (
 	"os"
 	"strings"
 
-	"github.com/jeysel-dev/compras-publicas-sc/ingest/internal/csvproc"
-	"github.com/jeysel-dev/compras-publicas-sc/ingest/internal/normalizer"
-	"github.com/jeysel-dev/compras-publicas-sc/ingest/internal/seedgen"
-	"github.com/jeysel-dev/compras-publicas-sc/ingest/internal/sink"
+	"github.com/jeysel/compras-publicas-sc/ingest/internal/csvproc"
+	"github.com/jeysel/compras-publicas-sc/ingest/internal/normalizer"
+	"github.com/jeysel/compras-publicas-sc/ingest/internal/seedgen"
+	"github.com/jeysel/compras-publicas-sc/ingest/internal/sink"
 )
 
 const defaultQuarantineFile = "/var/log/compras-publicas/contratos_quarentena.csv"

@@ -3,7 +3,7 @@ package sink
 import (
 	"context"
 
-	"github.com/jeysel-dev/compras-publicas-sc/ingest/internal/normalizer"
+	"github.com/jeysel/compras-publicas-sc/ingest/internal/normalizer"
 )
 
 // UpsertPreview contém o impacto calculado antes de efetivar a escrita.

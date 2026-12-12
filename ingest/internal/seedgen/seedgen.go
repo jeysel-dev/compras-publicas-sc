@@ -6,8 +6,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/jeysel-dev/compras-publicas-sc/ingest/internal/csvproc"
-	"github.com/jeysel-dev/compras-publicas-sc/ingest/internal/normalizer"
+	"github.com/jeysel/compras-publicas-sc/ingest/internal/csvproc"
+	"github.com/jeysel/compras-publicas-sc/ingest/internal/normalizer"
 )
 
 var dateColumns = []string{

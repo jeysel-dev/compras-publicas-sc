@@ -9,7 +9,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/jeysel-dev/compras-publicas-sc/ingest/internal/normalizer"
+	"github.com/jeysel/compras-publicas-sc/ingest/internal/normalizer"
 )
 
 // PostgresConfig reúne os parâmetros de conexão com o PostgreSQL.

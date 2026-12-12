@@ -1,4 +1,4 @@
-module github.com/jeysel-dev/compras-publicas-sc/ingest
+module github.com/jeysel/compras-publicas-sc/ingest
 
 go 1.26.0
 
