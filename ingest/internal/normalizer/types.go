@@ -8,7 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/jeysel/compras-publicas-sc/ingest/internal/csvproc"
+	"github.com/jeysel-dev/compras-publicas-sc/ingest/internal/csvproc"
 )
 
 // ExpectedColumns define a lista canônica e ordenada das 51 colunas de raw.contratos.

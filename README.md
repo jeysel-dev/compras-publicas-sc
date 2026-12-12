@@ -1,14 +1,14 @@
 # Compras Públicas SC — Pipeline Analítico & Painel de Transparência
 
 [![Painel ao vivo](https://img.shields.io/badge/Painel-contratos--sc.jeysel.dev-2563EB?style=flat-square)](https://contratos-sc.jeysel.dev)
-[![dbt Docs](https://img.shields.io/badge/dbt%20Docs-Linhagem%20%26%20Cat%C3%A1logo-FF694B?style=flat-square)](https://jeysel.github.io/compras-publicas-sc/)
-[![CI](https://img.shields.io/github/actions/workflow/status/jeysel/compras-publicas-sc/build-and-push.yml?branch=main&style=flat-square&label=CI)](https://github.com/jeysel/compras-publicas-sc/actions/workflows/build-and-push.yml)
+[![dbt Docs](https://img.shields.io/badge/dbt%20Docs-Linhagem%20%26%20Cat%C3%A1logo-FF694B?style=flat-square)](https://jeysel-dev.github.io/compras-publicas-sc/)
+[![CI](https://img.shields.io/github/actions/workflow/status/jeysel-dev/compras-publicas-sc/build-and-push.yml?branch=main&style=flat-square&label=CI)](https://github.com/jeysel-dev/compras-publicas-sc/actions/workflows/build-and-push.yml)
 [![Licença: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 
 Projeto end-to-end de **Analytics Engineering** que ingere dados abertos de contratos públicos do Estado de Santa Catarina ([dados.sc.gov.br](https://dados.sc.gov.br/dataset/contratos)), modela a camada analítica no **PostgreSQL** com **dbt** e disponibiliza um painel interativo de transparência em **Go (chi + Huma v2 + pgx/v5 + sqlc) + TypeScript/ECharts**.
 
 - **Aplicação em produção:** [contratos-sc.jeysel.dev](https://contratos-sc.jeysel.dev)
-- **Catálogo & Linhagem dbt:** [jeysel.github.io/compras-publicas-sc](https://jeysel.github.io/compras-publicas-sc/)
+- **Catálogo & Linhagem dbt:** [jeysel-dev.github.io/compras-publicas-sc](https://jeysel-dev.github.io/compras-publicas-sc/)
 - **Fonte:** [Portal de Transparência de SC](https://www.transparencia.sc.gov.br/) — dados abertos ([dataset contratos](https://dados.sc.gov.br/dataset/contratos))
 - **Cobertura:** contratos assinados a partir de **2016** ([spec 034](docs/specs/034-fronteira-cobertura-temporal-2016/spec.md))
 
@@ -125,7 +125,7 @@ compras-publicas-sc/
 ### Setup rápido (Docker Compose)
 ```bash
 # 1. Clone e ative os githooks locais (bloqueiam dado operacional sensível em docs)
-git clone https://github.com/jeysel/compras-publicas-sc.git
+git clone https://github.com/jeysel-dev/compras-publicas-sc.git
 cd compras-publicas-sc
 git config core.hooksPath .githooks
 

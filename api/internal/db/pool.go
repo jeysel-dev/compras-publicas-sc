@@ -7,7 +7,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/jeysel/compras-publicas-sc/api/internal/config"
+	"github.com/jeysel-dev/compras-publicas-sc/api/internal/config"
 )
 
 // NewPool abre e valida o pool explícito de conexões PostgreSQL (spec 043).
