@@ -1,5 +1,0 @@
-fastapi==0.165.*
-uvicorn[standard]==0.56.*
-pydantic-settings==2.16.*
-psycopg[binary,pool]==3.3.*
-jinja2==3.1.*

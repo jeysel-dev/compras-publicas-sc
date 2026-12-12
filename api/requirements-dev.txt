@@ -1,5 +1,0 @@
-# Dependências só para execução de testes (spec 033) — não entram na imagem
-# de produção (api/Dockerfile instala apenas requirements.txt).
--r requirements.txt
-pytest==9.2.*
-httpx==0.29.*

@@ -1,0 +1,75 @@
+{{ define "title" }}Fornecedores — Compras Públicas SC{{ end }}
+{{ define "content" }}
+<div class="breadcrumb"><a href="/">Início</a> / Fornecedores</div>
+<h1>Fornecedores e Concentração de Mercado</h1>
+<p class="page-intro">
+  Maiores fornecedores por gasto total no Estado (ou dentro de um órgão específico) e distribuição
+  do mercado fornecedor por faixa de porte contratado.
+</p>
+
+<form id="form-filtros-fornecedores" class="filter-bar">
+  <label class="filter-field">
+    Órgão
+    <select id="filtro-orgao">
+      <option value="">Todos os órgãos (Estado)</option>
+    </select>
+  </label>
+  <label class="filter-field">
+    A partir de
+    <select id="filtro-ano-inicio">
+      <option value="">Todos os anos</option>
+    </select>
+  </label>
+  <label class="filter-field">
+    Até
+    <select id="filtro-ano-fim">
+      <option value="">Todos os anos</option>
+    </select>
+  </label>
+  <div class="filter-actions">
+    <button type="submit" class="btn-primary">Pesquisar</button>
+    <button type="button" id="btn-limpar-fornecedores" class="btn-secondary">Limpar</button>
+  </div>
+</form>
+
+<section>
+  <div class="section-header">
+    <div>
+      <h2 id="titulo-concentracao-fornecedor">Top 15 fornecedores por gasto no estado</h2>
+      <p class="section-desc">Participação percentual sobre o gasto total do Estado ou do órgão selecionado.</p>
+    </div>
+    <div class="chart-controls">
+      <label class="inline-control">
+        Exibir
+        <select id="filtro-top-n-fornecedores">
+          <option value="10">Top 10</option>
+          <option value="15" selected>Top 15</option>
+          <option value="20">Top 20</option>
+          <option value="30">Top 30</option>
+          <option value="50">Top 50</option>
+        </select>
+      </label>
+      <div class="segmented-control" role="group" aria-label="Tipo de gráfico">
+        <button type="button" id="btn-forn-barras" class="segmented-btn active" aria-pressed="true">Barras</button>
+        <button type="button" id="btn-forn-treemap" class="segmented-btn" aria-pressed="false">Treemap</button>
+      </div>
+    </div>
+  </div>
+  <div class="chart-card">
+    <div id="chart-concentracao-fornecedor" class="chart"></div>
+    <p id="legenda-concentracao-fornecedor" class="chart-legend"></p>
+  </div>
+</section>
+
+<section id="perfil">
+  <h2>Distribuição de fornecedores por porte</h2>
+  <p id="insight-perfil-fornecedores" class="page-intro"></p>
+  <p class="section-desc">
+    Visão estadual (filtrada pelo intervalo de anos acima). Classificação pelo valor total contratado no histórico:
+    Micro (&lt; R$ 100 mil), Pequeno (R$ 100 mil a R$ 1 mi), Médio (R$ 1 mi a R$ 10 mi) e Grande (&ge; R$ 10 mi).
+  </p>
+  <div class="chart-card">
+    <div id="chart-perfil-fornecedores" class="chart chart--compact"></div>
+  </div>
+</section>
+{{ end }}

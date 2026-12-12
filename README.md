@@ -5,7 +5,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/jeysel/compras-publicas-sc/build-and-push.yml?branch=main&style=flat-square&label=CI)](https://github.com/jeysel/compras-publicas-sc/actions/workflows/build-and-push.yml)
 [![Licença: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 
-Projeto end-to-end de **Analytics Engineering** que ingere dados abertos de contratos públicos do Estado de Santa Catarina ([dados.sc.gov.br](https://dados.sc.gov.br/dataset/contratos)), modela a camada analítica no **PostgreSQL** com **dbt** e disponibiliza um painel interativo de transparência em **FastAPI + TypeScript/ECharts**.
+Projeto end-to-end de **Analytics Engineering** que ingere dados abertos de contratos públicos do Estado de Santa Catarina ([dados.sc.gov.br](https://dados.sc.gov.br/dataset/contratos)), modela a camada analítica no **PostgreSQL** com **dbt** e disponibiliza um painel interativo de transparência em **Go (chi + Huma v2 + pgx/v5 + sqlc) + TypeScript/ECharts**.
 
 - **Aplicação em produção:** [contratos-sc.jeysel.dev](https://contratos-sc.jeysel.dev)
 - **Catálogo & Linhagem dbt:** [jeysel.github.io/compras-publicas-sc](https://jeysel.github.io/compras-publicas-sc/)
@@ -25,19 +25,19 @@ flowchart LR
     STG --> INT["dbt: intermediate<br/>regras de negócio, macros<br/>e agregações por dimensão"]
     INT --> DIMS[("marts: dims & facts<br/>dim_orgaos · dim_fornecedores<br/>dim_modalidades · dim_ramos<br/>dim_datas · fct_contratos<br/>fct_aditivos · fct_contratos_ramo")]
     INT --> MARTS[("marts: analíticos<br/>mart_contratos_temporal<br/>mart_escalada_custo<br/>mart_concentracao_fornecedor<br/>mart_diversidade_vencedores")]
-    DIMS --> API["FastAPI + Jinja2<br/>/api/v1/* (psycopg3 pool + cache TTL)"]
+    DIMS --> API["Go 1.24 (chi + Huma v2 + html/template)<br/>/api/v1/* (pgx/v5 + sqlc + cache TTL)"]
     MARTS --> API
-    WEB["Vite + TypeScript<br/>+ ECharts 6"] -->|build embutido<br/>api/app/static| API
+    WEB["Vite + TypeScript<br/>+ ECharts 6"] -->|embed.FS embutido<br/>distroless ~27,5 MB| API
     API --> K3S["k3s + Argo CD (GitOps)<br/>contratos-sc.jeysel.dev"]
 ```
 
 | Camada | Tecnologia | Responsabilidade |
 |---|---|---|
-| **Ingestão** | Bash (`ingest.sh`) + Python (`process_csv.py`) | Verificação por `ETag` com retry/timeout, validação tolerante de schema, reparo de aspas fora de RFC 4180 e quarentena cumulativa |
+| **Ingestão** | Go 1.24 (`ingest/`, `pgx.CopyFrom`) + Bash/dbt | CLI estático (`process` e `upsert`) com validação tolerante de schema, reparo de aspas fora de RFC 4180, quarentena cumulativa e upsert transacional |
 | **Warehouse** | PostgreSQL 16 (prod/CI) · 17 (dev local) | Schemas isolados (`raw`, `staging`, `intermediate`, `marts`, `control`) com índices nos marts |
 | **Transformação & Qualidade** | dbt-core 1.9 (`dbt-postgres`) + `sqlfluff` | Modelagem em camadas, macros reutilizáveis (`normalizar_modalidade`, `classificar_ramo_atividade`), `vars` de outliers e testes genéricos/singulares |
-| **Serving & Frontend** | FastAPI + Jinja2 + `psycopg` 3 + Vite/TS/ECharts 6 | 7 páginas analíticas e endpoints `/api/v1/*` com streaming server-side para datasets grandes, observabilidade de atualização e cache TTL |
-| **CI/CD & Deploy** | GitHub Actions + GHCR + GitHub Pages + k3s + Argo CD | `dbt build`, `sqlfluff`, testes de integração em PostgreSQL 16 real, testes unitários, build TS/Vite, smoke test e publicação de `dbt docs` |
+| **Serving & Frontend** | Go 1.24 (`chi` + `Huma v2` + `pgx/v5` + `sqlc` + `html/template`) + Vite/TS/ECharts 6 | Binário único `distroless/static` (~27,5 MB) com `embed.FS`, 7 páginas analíticas, OpenAPI 3.1 automático, streaming direto de `pgx.Rows` e cache TTL thread-safe |
+| **CI/CD & Deploy** | GitHub Actions + GHCR + GitHub Pages + k3s + Argo CD | `dbt build`, `sqlfluff`, `go test -race` (unitários + integração em Postgres 16 real), build TS/Vite, smoke test e publicação de `dbt docs` |
 
 ---
 
@@ -76,7 +76,8 @@ O núcleo analítico vive em [`dbt/`](dbt/), seguindo a arquitetura `staging →
 | **Fronteira de cobertura temporal (2016+)** | Corta a cauda pré-2016 (esparsa e não auditada) em um ponto único em `stg_contratos`, preservando `raw.contratos` intacta | [Spec 034](docs/specs/034-fronteira-cobertura-temporal-2016/spec.md) |
 | **Suíte de integração contra Postgres real no CI** | Garante que dbt (`seed` + `build` + testes) e API (`pytest`) validam o contrato completo sem mocks | [Spec 033](docs/specs/033-suite-testes-automatizada/spec.md) |
 | **Consolidação 13 → 7 páginas + agregação SQL server-side** | Unifica gráficos/tabelas por domínio (com redirects `308`), reduz payload de ~15 MB para ~1 KB, troca pizza por barra empilhada 100% e adiciona exportação CSV | [ADR-001](docs/adr/001-consolidacao-dashboard-dataviz-e-agregacao-sql.md) |
-| **Atualização incremental via upsert do Portal (`upsert_csv.py`)** | Substitui o antigo endpoint CKAN (descontinuado em 404) por upsert idempotente `(cdunidadegestora, nucontrato)` sobre export CSV de `transparencia.sc.gov.br/contratos` | [Spec 039](docs/specs/039-estrategia-atualizacao-dados-portal/spec.md) |
+| **Atualização incremental via upsert do Portal (`upsert_csv.py` → `ingest/` Go)** | Substitui o antigo endpoint CKAN (descontinuado em 404) por upsert idempotente `(cdunidadegestora, nucontrato)` com `pgx.CopyFrom` | [Spec 039](docs/specs/039-estrategia-atualizacao-dados-portal/spec.md) · [Spec 046](docs/specs/046-cli-ingestao-go/spec.md) |
+| **Migração da API FastAPI → Go (`distroless/static`)** | Reduz imagem Docker de 372 MB para 27,5 MB (−92,6%) e consumo de RAM em streaming para ~8 MiB, mantendo 100% do contrato OpenAPI 3.1 (`Huma v2`) e SQL explícito (`sqlc` + `pgx/v5`) | [Spec 047](docs/specs/047-serving-api-go/spec.md) · [ADR-002](docs/adr/002-migracao-serving-api-fastapi-para-go.md) |
 
 ---
 
@@ -105,10 +106,9 @@ compras-publicas-sc/
 │   ├── seeds/               # CSV base dos contratos + schema
 │   ├── tests/               # Asserts SQL (invariantes de negócio e cobertura)
 │   └── scripts/             # ingest.sh, process_csv.py + testes unitários (tests/)
-├── api/
-│   ├── app/                 # FastAPI (routers /api/v1, schemas Pydantic, cache TTL, templates Jinja2)
-│   └── tests/               # Suíte pytest (integração contra Postgres real + testes unitários)
-├── web/                     # Frontend Vite + TypeScript + ECharts 6 (build em api/app/static)
+├── ingest/                  # CLI Go 1.24 (process + upsert com pgx.CopyFrom)
+├── api/                     # Serving API Go 1.24 (chi + Huma v2 + sqlc + html/template + embed.FS)
+├── web/                     # Frontend Vite + TypeScript + ECharts 6 (embutido em api/webembed/static)
 ├── deploy/k8s/              # Deployment/Service/NetworkPolicy + overlays staging/production
 └── docs/                    # Specs SDD (docs/specs/), steering (docs/steering/) e constitution
 ```
@@ -146,16 +146,14 @@ docker compose --profile api up api -d --build
 # → http://localhost:8000/docs   (OpenAPI)
 ```
 
-### Testes Automatizados
+### Testes Automatizados (Docker-first)
 ```bash
-# Testes unitários do processamento de CSV (sem Postgres)
-pytest -v dbt/scripts/tests
+# Testes unitários e de integração do CLI de ingestão em Go (sem instalar Go no host)
+docker compose --profile ingest-dev run --rm ingest-dev go test -v -race ./...
+docker compose --profile ingest-dev run --rm ingest-dev go test -v -race -tags=integration ./internal/sink/...
 
-# Testes rápidos da API (sem Postgres)
-cd api && pytest -v -m "not integration"
-
-# Suíte completa da API (requer Postgres populado via dbt seed/build)
-cd api && pytest -v
+# Testes unitários e de integração da API em Go (requer Postgres populado via dbt seed/build)
+docker compose --profile api-dev run --rm api-dev go test -v -race -tags=integration ./...
 ```
 
 ### Iterar no frontend

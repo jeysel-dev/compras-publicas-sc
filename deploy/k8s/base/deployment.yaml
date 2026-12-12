@@ -37,16 +37,16 @@ spec:
                 name: compras-publicas-api-secret
           resources:
             requests:
-              cpu: 100m
-              memory: 128Mi
+              cpu: 50m
+              memory: 32Mi
             limits:
               cpu: 250m
-              memory: 1Gi
+              memory: 256Mi
           readinessProbe:
             httpGet:
               path: /health
               port: http
-            initialDelaySeconds: 5
+            initialDelaySeconds: 2
             periodSeconds: 10
             timeoutSeconds: 5
             failureThreshold: 3
@@ -54,7 +54,7 @@ spec:
             httpGet:
               path: /health
               port: http
-            initialDelaySeconds: 15
+            initialDelaySeconds: 5
             periodSeconds: 20
             timeoutSeconds: 5
             failureThreshold: 3

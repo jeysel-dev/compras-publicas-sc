@@ -16,6 +16,7 @@ on:
     branches: [main]
     paths:
       - "dbt/**"
+      - "ingest/**"
       - "api/**"
       - "web/**"
       - ".github/workflows/build-and-push.yml"
@@ -23,6 +24,7 @@ on:
     branches: [main]
     paths:
       - "dbt/**"
+      - "ingest/**"
       - "api/**"
       - "web/**"
       - ".github/workflows/build-and-push.yml"
@@ -64,21 +66,25 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Instala dbt, sqlfluff e dependências de teste da API
+      - name: Instala dbt e sqlfluff
         run: |
           pip install dbt-core==1.9.* dbt-postgres==1.9.* sqlfluff sqlfluff-templater-dbt
-          pip install -r api/requirements-dev.txt
+
+      - name: Instala Go (specs 046 e 047)
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
 
       - name: Resolve dependências dbt (dbt_utils)
         working-directory: dbt
         run: dbt deps
 
       # Substitui dbt/seeds/contratos.csv só neste checkout efêmero do
-      # runner — nunca commitado; mesmo mecanismo já usado em produção
-      # (scripts/ingest.sh sobrescreve o mesmo arquivo antes de dbt seed/
-      # build). Fonte de verdade do seed de teste: api/tests/fixtures/contratos.py.
-      - name: Gera seed de teste determinístico
-        run: python api/tests/fixtures/contratos.py dbt/seeds/contratos.csv
+      # runner — nunca commitado. Fonte de verdade do seed de teste:
+      # ingest/internal/seedgen/seedgen.go (subcomando `ingest gen-seed`).
+      - name: Gera seed de teste determinístico (Go)
+        working-directory: ingest
+        run: go run ./cmd/ingest gen-seed ../dbt/seeds/contratos.csv
 
       - name: dbt seed + dbt build (schema marts real, populado do zero)
         working-directory: dbt
@@ -89,14 +95,7 @@ jobs:
       - name: Lint SQL com sqlfluff (dbt-postgres)
         run: sqlfluff lint dbt/models dbt/tests --processes 2
 
-      - name: Executa testes unitários do pipeline (process_csv.py)
-        run: pytest -v dbt/scripts/tests
-
-      - name: Executa a suíte de testes da API (pytest -m integration + testes rápidos)
-        working-directory: api
-        run: pytest -v
-
-      - name: Valida build TypeScript/Vite do frontend
+      - name: Valida build TypeScript/Vite do frontend (gera api/webembed/static)
         uses: actions/setup-node@v7
         with:
           node-version: "22"
@@ -107,6 +106,16 @@ jobs:
           npm ci --legacy-peer-deps
           npm test
           npm run build
+
+      - name: Testes unitários e de integração do CLI de ingestão em Go (spec 046)
+        working-directory: ingest
+        run: |
+          go test -v -race ./...
+          go test -v -race -tags=integration ./internal/sink/...
+
+      - name: Testes unitários e de integração da API em Go (spec 047)
+        working-directory: api
+        run: go test -v -race -tags=integration ./...
 
   build-pipeline:
     name: Imagem de ingestão

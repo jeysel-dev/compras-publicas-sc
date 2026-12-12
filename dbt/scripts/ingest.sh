@@ -169,8 +169,8 @@ log "Validação de schema OK: todas as ${#cols_atual[@]} colunas esperadas pres
 # escapadas fora do padrão RFC4180) antes de quarentená-las. Nunca roda
 # `dbt seed --full-refresh` como consequência disso — o seed incremental
 # funciona porque o arquivo já chega filtrado pro schema conhecido.
-resumo=$(python3 /usr/app/dbt/scripts/process_csv.py "$SEED_FILE" "$TMP_FILE" "$FILTERED_FILE") \
-    || fail "process_csv.py falhou (erro de processamento, não é quarentena). contratos.csv e pipeline_metadata NÃO foram alterados."
+resumo=$(/usr/local/bin/ingest process "$SEED_FILE" "$TMP_FILE" "$FILTERED_FILE") \
+    || fail "ingest process falhou (erro de processamento, não é quarentena). contratos.csv e pipeline_metadata NÃO foram alterados."
 log "$resumo"
 
 if [[ "$resumo" =~ \|\ ([0-9]+)\ em\ quarentena ]]; then
