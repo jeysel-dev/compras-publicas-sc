@@ -11,58 +11,27 @@ de infra" do `CLAUDE.md` na raiz. Para decisões, incidentes e o estado real
 de cada deploy, `CLAUDE.md` é a fonte de verdade; este documento descreve a
 arquitetura em regime, não o histórico de como ela chegou lá.
 
-> **Migração para Go (2026-12-12):** a API e a ingestão rodam em Go 1.26; os
-> trechos abaixo que citam FastAPI, Jinja2, `api/app/*` e `process_csv.py`
-> descrevem a versão anterior e ainda não foram revisados. Decisão:
-> [ADR-002](../adr/002-migracao-serving-api-fastapi-para-go.md), que também
-> traz os números de imagem, memória, startup e vazão.
-
 ## Fluxo de dados
 
 ```
- ┌───────────────────────────────────────────┐
- │  Portal Transparência SC (dados.sc.gov.br) │  CSV estático, publicação mensal
- └──────────────────┬──────────────────────────┘
-                    │  download manual (spec 030 — fonte CKAN
-                    │  original está congelada desde set/2025)
-                    ▼
- ┌──────────────────────────────────────────────────────┐
- │  dbt/scripts/ingest.sh + process_csv.py               │
- │  Valida schema (tolerante, spec 017) → upsert por     │
- │  (cdunidadegestora, nucontrato) em raw.contratos        │
- │  (spec 030) — não é truncate/reload                  │
- └──────────────────┬───────────────────────────────────┘
-                    │
-                    ▼
-            ┌──────────────────────────────┐
-            │  Postgres — schema raw        │
-            │  contratos (seed dbt)         │
-            └──────────────┬────────────────┘
-                           │  dbt run/build
-                           ▼
-            ┌──────────────────────────────────────────┐
-            │  Postgres — schemas                       │
-            │  staging.*       (views)                 │
-            │  intermediate.*  (views)                 │
-            │  marts.*         (tabelas)               │
-            │                                          │
-            │  dim_datas, dim_fornecedores,             │
-            │  dim_modalidades, dim_orgaos, dim_ramos   │
-            │  fct_contratos, fct_aditivos,              │
-            │  fct_contratos_ramo                        │
-            │  mart_contratos_temporal,                  │
-            │  mart_concentracao_fornecedor,             │
-            │  mart_diversidade_vencedores,              │
-            │  mart_escalada_custo                       │
-            └──────────────┬───────────────────────────┘
-                           │  psycopg (api/app/db.py)
-                           ▼
-            ┌──────────────────────────────────────────┐
-            │  API FastAPI (api/) + frontend (web/)      │
-            │  rotas /api/v1/* (JSON) + páginas servidas │
-            │  por Jinja2/ECharts                        │
-            └──────────────────────────────────────────┘
+ Portal da Transparência SC (transparencia.sc.gov.br/contratos)
+   │  export manual do CSV de 51 colunas (specs 030 e 039)
+   ▼
+ CLI `ingest upsert` (ingest/, Go)
+   │  valida cabeçalho e linhas, normaliza tipos, COPY para tabela
+   │  temporária e upsert por (cdunidadegestora, nucontrato)
+   ▼
+ PostgreSQL, schema raw: contratos
+   │  dbt run && dbt test
+   ▼
+ PostgreSQL, schemas staging e intermediate (views) e marts (tabelas)
+   │  pgx/v5 + sqlc (api/internal/db, api/internal/sqlc)
+   ▼
+ API em Go (api/): rotas /api/v1/* em JSON e páginas em html/template,
+ com o frontend de web/ (TypeScript + ECharts) embutido no binário
 ```
+
+Os modelos de cada camada estão em [Lineage dbt](#lineage-dbt).
 
 `raw.contratos` guarda o histórico completo recebido até hoje (não é janela
 recente) — o upsert por `(cdunidadegestora, nucontrato)` é o que permite
@@ -106,7 +75,12 @@ fct_contratos ──► fct_aditivos
                 ▼
 mart_contratos_temporal · mart_concentracao_fornecedor ·
 mart_diversidade_vencedores · mart_escalada_custo
+
+control.pipeline_metadata ──► mart_pipeline_metadata
 ```
+
+`mart_pipeline_metadata` espelha a data da última carga para o schema
+`marts`, para a API lê-la sem permissão no schema `control`.
 
 `dim_datas` é gerada por `dbt_utils.date_spine` em `stg_dim_datas`
 (2015-01-01 a 2030-12-31) — não vem de fonte externa, é um model dbt desde
@@ -119,10 +93,11 @@ real é feito em `stg_contratos`).
 
 | Schema | Origem | Conteúdo |
 |--------|--------|----------|
-| `raw` | seed dbt + upsert manual (`ingest.sh`) | `contratos` — histórico completo recebido até hoje, incluindo a cauda pré-2016 não exposta |
+| `raw` | seed dbt (carga inicial) + upsert manual (`ingest upsert`) | `contratos` — histórico completo recebido até hoje, incluindo a cauda pré-2016 não exposta |
 | `staging` | dbt (view) | `stg_contratos` (corta `ano_assinatura < 2016`), `stg_dim_datas` |
 | `intermediate` | dbt (view) | agregações por órgão/fornecedor/modalidade/ramo, concentração de fornecedor, evolução anual — base para as marts, não consumido direto pela API |
-| `marts` | dbt (table) | dimensões (`dim_*`), fatos (`fct_*`) e as 4 marts analíticas finais que a API consulta |
+| `marts` | dbt (table) | dimensões (`dim_*`), fatos (`fct_*`), as 4 marts analíticas e `mart_pipeline_metadata`; é o único schema que a API consulta |
+| `control` | CLI `ingest` e `ingest.sh` | `pipeline_metadata` — registro da última carga, fora do dbt |
 
 ## Ingestão — manual, sem cron automático
 
@@ -133,27 +108,57 @@ compose do repo `infra`) foi
 cron dependia está congelada desde set/2025, e um disparo automático
 baseado em `ETag`/`Last-Modified` do link antigo arriscava sobrescrever
 silenciosamente o histórico 2011–2020 que só existe porque foi trazido
-manualmente. Hoje o fluxo é:
+manualmente. Hoje o fluxo é o da spec [[039-estrategia-atualizacao-dados-portal]]:
 
-1. Download manual do CSV publicado em dados.sc.gov.br.
-2. `dbt/scripts/ingest.sh` (valida schema tolerante, spec
-   [[017-validacao-schema-tolerante]]) sobrescreve
-   `dbt/seeds/contratos.csv` e roda `dbt seed` + upsert em `raw.contratos`.
-3. `dbt build` recalcula staging → marts.
+1. Export manual do CSV na consulta de contratos do Portal da Transparência.
+2. `ingest upsert <arquivo.csv> --dry-run` mostra quantas linhas seriam
+   inseridas, atualizadas e preservadas, sem gravar.
+3. `ingest upsert <arquivo.csv>` pede confirmação (ou aplica direto com
+   `--yes`) e grava em `raw.contratos`.
+4. `dbt run && dbt test` recalcula staging → marts. **Nunca `dbt seed` nem
+   `dbt build` depois de um upsert:** os dois recarregam `raw.contratos` a
+   partir do CSV versionado.
 
-`dbt/scripts/ingest.sh`, a imagem Docker do pipeline e o workflow de build
-continuam existindo no repo (não foram apagados), mas nada os dispara
-automaticamente — rodar é decisão manual. Ver [[009-automacao-da-ingestao]]
-(spec superada, mantida como histórico do que foi avaliado e descartado) e
-[[030-ingestao-manual-upsert]] (decisão vigente).
+### CLI `ingest` (`ingest/`)
+
+Binário estático em Go ([[046-cli-ingestao-go]]), com três subcomandos:
+
+| Subcomando | Papel |
+|---|---|
+| `upsert` | Exige o cabeçalho com as 51 colunas, repara aspas fora da RFC 4180, descarta duplicatas do próprio arquivo e aborta sem gravar se alguma linha for inválida. `COPY`, preview, `INSERT ... ON CONFLICT DO UPDATE` e registro em `control.pipeline_metadata` ocorrem numa única transação. Encoding padrão: `iso-8859-1` |
+| `process` | Filtra o CSV para as colunas conhecidas, repara linhas e isola as irrecuperáveis em quarentena ([[017-validacao-schema-tolerante]], [[019-processamento-robusto-do-CSV-real]]). Usado por `ingest.sh` |
+| `gen-seed` | Gera o CSV determinístico usado nos testes e no CI |
+
+O destino fica atrás da interface `Sink` (`ingest/internal/sink`), hoje só
+com PostgreSQL.
+
+### Rotina antiga (`ingest.sh`)
+
+`dbt/scripts/ingest.sh` (download do CKAN, `ingest process`, `dbt seed` e
+`dbt build`), a imagem do pipeline (`dbt/Dockerfile.pipeline`, que inclui o
+binário `ingest`) e o workflow de build continuam no repo, mas nada os dispara
+automaticamente. Não usar sobre uma base que já recebeu upsert manual. Ver
+[[009-automacao-da-ingestao]] (spec superada, mantida como histórico) e
+[[030-ingestao-manual-upsert]].
 
 ## Deploy
 
 Imagem Docker (`compras-publicas-api`, API + frontend juntos desde a spec
-[[022-deploy-fastapi-frontend-k3s]]) publicada no GHCR via
-`.github/workflows/build-and-push.yml`, disparado em push para `main` que
-toque `dbt/`, `api/` ou `web/`. O job roda a suíte de testes (Postgres real
-como serviço, [[033-suite-testes-automatizada]]) antes de publicar.
+[[022-deploy-fastapi-frontend-k3s]]), construída por `api/Dockerfile` em três
+estágios:
+
+1. `node:22-slim` gera o build do frontend (`web/`);
+2. `golang:1.26-alpine` embute templates e estáticos (`embed.FS`) e compila o
+   binário estático (`CGO_ENABLED=0`);
+3. `gcr.io/distroless/static-debian12` recebe só o binário, sem shell nem
+   gerenciador de pacotes, com UID 1000.
+
+A imagem é publicada no GHCR por `.github/workflows/build-and-push.yml`,
+disparado em push para `main` que toque `dbt/`, `ingest/`, `api/`, `web/` ou o
+próprio workflow. Antes de publicar, o CI roda `dbt build`, `sqlfluff`, os
+testes do frontend e `go test -race` (unitários e de integração, contra um
+PostgreSQL real, [[033-suite-testes-automatizada]]), além de um smoke test da
+imagem.
 
 - **Staging**: Argo CD com `automated`/`selfHeal` — o próprio CI atualiza
   `deploy/k8s/overlays/staging/kustomization.yaml` (`newTag`) a cada push
@@ -162,25 +167,30 @@ como serviço, [[033-suite-testes-automatizada]]) antes de publicar.
 - **Produção**: promoção manual — editar
   `deploy/k8s/overlays/production/kustomization.yaml` (`newTag` = um SHA já
   validado em staging) e disparar o sync do Argo CD. GitHub Actions nunca
-  decide o que roda em produção; CLAUDE.md > "Status da migração" tem o
-  histórico recente de promoções reais.
+  decide o que roda em produção.
 - 2 réplicas em produção (gap de connection pool do Postgres compartilhado
   durante restart de liveness, decisão registrada no `kustomization.yaml`
   de produção); staging roda com o default do `base` (1 réplica). App é
   stateless — API de leitura, sem sessão local, então múltiplas réplicas
   não exigem coordenação.
-- `/health` testa `SELECT 1` via o pool real de `api/app/db.py` — não é
-  rota estática. `readinessProbe`/`livenessProbe` apontam pra lá; ver
-  nota de incidente no `kustomization.yaml` de produção para o teste real
-  de falha controlada que validou esse comportamento.
-- Fronteira de quem é dono de qual manifest: `Deployment`/`Service` deste
-  app vivem neste repo; `Ingress`/`NetworkPolicy` e o recurso `Application`
-  do Argo CD vivem no mono-repo `infra` — ver [[010-fronteira-deploy-argocd]]
-  e a seção "Fronteira de infra" do `CLAUDE.md`.
+- O container roda com `runAsNonRoot`, `readOnlyRootFilesystem`, sem
+  escalonamento de privilégio e sem capabilities.
+- `/health` executa `SELECT 1` no pool real (`pgxpool`, `api/internal/db`),
+  com timeout de 3 s, e responde `503` se falhar — não é rota estática.
+  `readinessProbe` e `livenessProbe` apontam para lá.
+- No startup, o binário encerra com erro se o banco não responder ou se o
+  manifest do Vite estiver ausente. Em `SIGTERM`, drena as requisições em
+  andamento antes de sair.
+- Fronteira de quem é dono de qual manifest: `Deployment`, `Service`,
+  `Ingress` interno e `NetworkPolicy` de egress da API vivem neste repo
+  (`deploy/k8s/`); o recurso `Application` do Argo CD e a borda pública vivem
+  no mono-repo `infra`. A spec [[010-fronteira-deploy-argocd]] registra a
+  divisão original, em que `Ingress` e `NetworkPolicy` também ficavam no
+  `infra`.
 
 ## Mascaramento de dado pessoal
 
-`api/app/masking.py` classifica `id_contratado` como veio da mart
+`api/internal/masking` classifica `id_contratado` como veio da mart
 (`cpf_mascarado_na_fonte`, `cnpj` ou `nao_identificado`) mas **não
 reformata** — achado da spec 012 confirmou que a fonte (portal de
 transparência) já entrega CPF pré-mascarado (`***.NNN.NNN-**`) e CNPJ
@@ -190,16 +200,36 @@ futura entregue CPF/CNPJ cru, não porque há mascaramento ativo hoje.
 
 ## Detalhes técnicos importantes
 
-### Rotas da API são todas `/api/v1/*`, servidas junto com o frontend
-Um único `Deployment`/imagem serve as rotas JSON (`api/app/routers/*.py`,
-uma por relatório/mart) e as páginas Jinja2/ECharts (`web/`) — não são dois
-serviços separados. Rotas atuais: `anos-disponiveis`, `kpis-resumo`,
-`contratos-temporal`, `concentracao-fornecedor`, `diversidade-vencedores`,
-`escalada-custo`, `fornecedor-por-segmento`, `modalidades`, `orgaos`,
-`perfil-fornecedores`, `qualidade-dado-orgao`, `top-aditivos`,
-`variacao-custo-modalidade`, `variacao-prazo-modalidade` (esta última
-ainda responde 200 mas foi retirada do menu/home, ver histórico no
-`kustomization.yaml` de produção).
+### Um único binário serve a API e as páginas
+O roteador é `chi` (`api/internal/httpapi/server.go`) e atende:
+
+- **`/api/v1/*`** (`api/internal/httpapi/handlers`), registradas no Huma v2,
+  que valida os parâmetros (`422` quando inválidos) e gera o OpenAPI 3.1 em
+  `/openapi.json` e `/docs`. São 15 domínios: `anos-disponiveis`,
+  `kpis-resumo`, `modalidades`, `ramos`, `orgaos`, `perfil-fornecedores`,
+  `qualidade-dado-orgao`, `top-aditivos`, `variacao-prazo-modalidade`,
+  `variacao-custo-modalidade`, `concentracao-fornecedor`,
+  `contratos-temporal`, `diversidade-vencedores` (+ `/resumo`),
+  `escalada-custo` (+ `/resumo`) e `fornecedor-por-segmento`
+  (+ `/contratos`). `variacao-prazo-modalidade` responde, mas não tem página
+  própria.
+- **7 páginas** em `html/template` (`api/internal/webpages`,
+  `api/webembed/templates`), que só montam o HTML; os dados chegam pelo
+  navegador, via `/api/v1/*`.
+- **12 redirects `308`** das URLs antigas (ADR-001), `/static/*` e `/health`.
+
+### Acesso a dados
+- As queries ficam em `api/sql/queries/marts.sql`, e o `sqlc` gera o código
+  tipado em `api/internal/sqlc`. Ao expor uma coluna nova de mart, atualizar a
+  query e o schema em `api/sql/schema/` e gerar de novo.
+- `/api/v1/escalada-custo` é a exceção: usa `pgx` direto e escreve o JSON linha
+  a linha, sem montar o resultado inteiro em memória. Aceita `limit` (até
+  5.000) e `offset`.
+- Pool explícito de conexões em `api/internal/db/pool.go`
+  ([[043-pool-conexoes-explicito]]).
+- Cache em memória por réplica, com TTL configurável (`CACHE_TTL_SECONDS`,
+  padrão 300 s), só em `anos-disponiveis`, `kpis-resumo`, `modalidades`,
+  `ramos` e `orgaos`.
 
 ### Filtros de ano sempre passam pelo piso de `anos-disponiveis`
 Qualquer página/rota que aceite filtro de ano (`ano_inicio`/`ano_fim`,
@@ -209,6 +239,10 @@ do usuário sem validar contra esse piso, senão a UI pode pedir dado que o
 staging já cortou e receber resultado vazio silenciosamente.
 
 ### `web/` é Vite + ECharts, build versionado por hash de conteúdo
+O build sai em `api/webembed/static` e é embutido no binário; a API lê o
+`manifest.json` do Vite para achar o bundle. Os tipos TypeScript vêm de
+`/openapi.json` (`npm run generate-types`).
+
 Cache-busting via nome de arquivo com hash ([[027-cache-busting-vite-static]])
 — ao validar um deploy em staging/produção, confirmar o hash do bundle
 servido (`main-<hash>.js`/`.css`) contra o hash esperado do commit, não só
@@ -222,5 +256,8 @@ docker-compose local).
 - `docs/memory/constitution.md` — regra de fronteira entre este documento
   e o repositório `infra` (nunca dado operacional físico aqui).
 - [[010-fronteira-deploy-argocd]] — decisão formal da fronteira de deploy.
-- [[030-ingestao-manual-upsert]] — decisão vigente de ingestão.
+- [ADR-002](../adr/002-migracao-serving-api-fastapi-para-go.md), [[046-cli-ingestao-go]] e
+  [[047-serving-api-go]] — migração da ingestão e da API para Go.
+- [[030-ingestao-manual-upsert]] e [[039-estrategia-atualizacao-dados-portal]] —
+  decisão vigente de ingestão.
 - [[034-fronteira-cobertura-temporal-2016]] — decisão do piso de 2016.
