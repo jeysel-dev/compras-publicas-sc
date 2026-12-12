@@ -6,7 +6,7 @@
 ## Status
 [x] draft  [ ] em implementação  [ ] implementado  [ ] arquivado
 
-**Sequenciamento aprovado (2026-12-12):** esta spec é a **Fase 3** e será tratada somente após as specs **046** (CLI de ingestão em Go) e **047** (Serving API em Go) estarem implementadas e validadas em produção sobre o PostgreSQL atual.
+**Sequenciamento aprovado (2026-12-12):** esta spec é a **Fase 3**. As specs **046** (CLI de ingestão em Go) e **047** (Serving API em Go) já foram concluídas e promovidas em produção (`2383a58` / `02b5097`). A execução desta spec será iniciada na próxima etapa para descontinuar a dependência do PostgreSQL.
 
 ## Resumo
 Migrar o warehouse analítico do pipeline dbt (`raw → staging → intermediate → marts`) de PostgreSQL para **Google BigQuery** com camada Bronze imutável no **Google Cloud Storage (GCS)**, refatorando construções SQL específicas de PostgreSQL para SQL compatível com BigQuery (com suporte dual-target opcional para CI local) e definindo a estratégia de serving de baixa latência e custo controlado.
@@ -100,6 +100,15 @@ flowchart LR
 - `dbt/Dockerfile.pipeline` — inclusão de `dbt-bigquery==1.9.*` (ou imagem dedicada `Dockerfile.pipeline.bq`).
 - `ingest/internal/sink/` (spec 046) — implementação de `GCSSink` + `BigQuerySink` usando `cloud.google.com/go/storage` e `cloud.google.com/go/bigquery`.
 - `.github/workflows/` — manter CI padrão em Postgres (rápido e gratuito) e adicionar workflow manual/agendado (ou em push na `main`) para `dbt build --target bq` via Workload Identity Federation.
+
+### Verificações de backlog (specs `040`–`043` em `draft`)
+Ao executar esta migração, revisar o destino das quatro specs abertas em `draft`:
+- **Arquivar após o corte do PostgreSQL:**
+  - [[042-indice-trgm-busca-fornecedor]] — específica da extensão `pg_trgm`/GIN do PostgreSQL; no BigQuery, a busca textual é substituída por estratégia de serving/cache ou `SEARCH INDEX`.
+  - [[043-pool-conexoes-explicito]] — específica do pool de conexões do PostgreSQL compartilhado; perde objeto com a eliminação do PostgreSQL.
+- **Reavaliar já sobre BigQuery:**
+  - [[040-paginacao-servidor-contratos-segmento]] — paginação server-side e `/contratos/resumo` continuam relevantes para reduzir payload e bytes escaneados no BigQuery.
+  - [[041-mart-kpis-resumo]] — mart de 1 linha (`marts.mart_kpis_resumo`) ganha ainda mais valor no BigQuery por evitar agregação repetida sobre `mart_escalada_custo` e reduzir custo/latência de scan.
 
 ## Casos de borda
 - Precisão de `NUMERIC` no BigQuery → `NUMERIC` no BigQuery tem precisão de 38 dígitos e escala fixa de 9 casas decimais; valores extremos da fonte (outliers de ~R$ 32,5 bi, spec 021) cabem com folga em `NUMERIC` (limite ~9,99 × 10²⁸).
