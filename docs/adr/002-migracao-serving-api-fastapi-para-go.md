@@ -1,7 +1,7 @@
 # ADR-002 — Migração da Camada de Serving e Ingestão de Python/FastAPI para Go
 
 - **Data:** 2026-12-12
-- **Status:** Aceita (validada localmente; pronta para promoção em staging/produção)
+- **Status:** Aceita e implantada em produção (2026-12-12 — k3s + Argo CD, 2 réplicas)
 - **Specs relacionadas:** [046 — CLI de Ingestão em Go](../specs/046-cli-ingestao-go/spec.md), [047 — Serving API em Go](../specs/047-serving-api-go/spec.md), [048 — Migração Analítica para BigQuery](../specs/048-migracao-postgres-para-bigquery/spec.md)
 
 ## Contexto
@@ -20,7 +20,7 @@ Manter **100% do núcleo analítico em dbt-core (`dbt/`)** — padrão de mercad
 - **Ingestão (`ingest/`):** binário CLI estático com subcomandos `process` e `upsert` usando `pgx.CopyFrom` e interface `Sink` desacoplada para futura extensão a GCS/BigQuery (spec 048).
 - **Container de produção:** multi-stage `node:22-slim` → `golang:1.24-alpine` → `gcr.io/distroless/static-debian12` (`USER 1000:1000`, `readOnlyRootFilesystem: true`).
 
-## Resultados Medidos Localmente (Antes vs. Depois)
+## Resultados Medidos (Antes vs. Depois)
 
 | Métrica | FastAPI / Python (antes) | Go / Distroless (depois) | Variação |
 |---|---|---|---|
