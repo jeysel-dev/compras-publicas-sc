@@ -4,8 +4,8 @@
 # Base: Ubuntu 24.04 LTS (Noble Numbat)
 # Inclui:
 #   - Python 3.12
-#   - dbt-core 1.9
-#   - dbt-postgres 1.9
+#   - dbt-core 1.12
+#   - dbt-postgres 1.11
 # ─────────────────────────────────────────────────────────────────────────────
 FROM ubuntu:24.04
  
@@ -37,8 +37,8 @@ RUN python3 -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
  
 RUN pip install --no-cache-dir \
-    dbt-core==1.9.* \
-    dbt-postgres==1.9.*
+    dbt-core==1.12.* \
+    dbt-postgres==1.11.*
  
 WORKDIR /usr/app/dbt
  

@@ -131,7 +131,8 @@ models:
         description: "Nome da modalidade de licitação"
         tests:
           - not_null:
-              severity: warn
+              config:
+                severity: warn
 
       - name: qt_contratos
         description: "Quantidade total de contratos"
