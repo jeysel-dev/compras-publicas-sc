@@ -154,7 +154,7 @@ services:
   # Ambiente Docker-first para rodar `go test -v -race -tags=integration ./...`
   # sem instalar Go no host.
   api-dev:
-    image: golang:1.24-bookworm
+    image: golang:1.26-bookworm
     container_name: compras_api_dev
     working_dir: /usr/app/api
     env_file:
@@ -181,7 +181,7 @@ services:
   # Uso:
   #   docker compose --profile ingest-dev run --rm ingest-dev go test -v -race ./...
   ingest-dev:
-    image: golang:1.24-bookworm
+    image: golang:1.26-bookworm
     container_name: compras_ingest_dev
     working_dir: /usr/app/ingest
     env_file:
