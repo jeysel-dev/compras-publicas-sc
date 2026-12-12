@@ -11,7 +11,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # Stage 1: compila o binário estático CLI de ingestão em Go (spec 046)
 # ─────────────────────────────────────────────────────────────────────────────
-FROM golang:1.24-alpine AS ingest-build
+FROM golang:1.26-alpine AS ingest-build
 
 WORKDIR /src/ingest
 COPY ingest/go.mod ingest/go.sum ./

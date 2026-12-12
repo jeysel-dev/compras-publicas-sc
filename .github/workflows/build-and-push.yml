@@ -73,7 +73,7 @@ jobs:
       - name: Instala Go (specs 046 e 047)
         uses: actions/setup-go@v5
         with:
-          go-version: "1.24"
+          go-version: "1.26"
 
       - name: Resolve dependências dbt (dbt_utils)
         working-directory: dbt
