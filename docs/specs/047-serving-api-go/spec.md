@@ -4,9 +4,9 @@
 [ ] Nova feature  [ ] Melhoria  [ ] Bug fix  [x] Refatoração  [ ] Spec retroativa
 
 ## Status
-[ ] draft  [x] em implementação  [ ] implementado  [ ] arquivado
+[ ] draft  [ ] em implementação  [x] implementado  [ ] arquivado
 
-Decisões de stack aprovadas e implementadas localmente em 2026-12-12: `chi` + `Huma v2` (`humachi`), `html/template` nativo + `embed.FS`, abordagem híbrida `pgx/v5` + `sqlc`. FastAPI removido e substituído por `api/` em Go (`27,5 MB` distroless, `8,15 MiB` RSS medidos localmente; ver `docs/adr/002-migracao-serving-api-fastapi-para-go.md`). Aguardando commit/push e validação em staging/produção para marcar `[x] implementado`.
+Aprovada, publicada (`2383a58`, PR #24), promovida em produção (`02b5097`) e validada em 2026-12-12: `chi` + `Huma v2` (`humachi`), `html/template` nativo + `embed.FS`, abordagem híbrida `pgx/v5` + `sqlc`, imagem `distroless/static` (`27,5 MB`), 2 réplicas `Synced`/`Healthy` em `contratos-sc.jeysel.dev` (ver `docs/adr/002-migracao-serving-api-fastapi-para-go.md`).
 
 ## Resumo
 Substituir a camada de serving em FastAPI + Uvicorn + Jinja2 (`api/`) por um binário único em Go com `chi` + `Huma v2` (OpenAPI 3.1 automático), `pgx/v5` (`pgxpool`), `sqlc` e `embed.FS`, preservando 100% do contrato HTTP/JSON, das 7 páginas HTML, dos 12 redirects `308` e da geração automática de tipos TypeScript do frontend.

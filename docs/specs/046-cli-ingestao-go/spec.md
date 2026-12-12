@@ -4,9 +4,9 @@
 [ ] Nova feature  [ ] Melhoria  [ ] Bug fix  [x] Refatoração  [ ] Spec retroativa
 
 ## Status
-[ ] draft  [x] em implementação  [ ] implementado  [ ] arquivado
+[ ] draft  [ ] em implementação  [x] implementado  [ ] arquivado
 
-Implementada e validada localmente em Docker (`go test -v -race ./...` + `-tags=integration` contra Postgres real em 2026-12-12). Aguardando commit/push e validação em staging/produção para promover status para `[x] implementado`.
+Aprovada, publicada (`2383a58`, PR #24) e validada em 2026-12-12 (imagem `compras-publicas-pipeline:2383a58` publicada no GHCR e testes unitários/integração em CI verde).
 
 ## Resumo
 Substituir o conjunto `ingest.sh` + `process_csv.py` + `upsert_csv.py` por um único binário CLI tipado em Go (`cmd/ingest`) com suporte a reparo/quarentena de CSV, upsert idempotente via `pgx/v5` (`COPY` + staging table) e testes unitários/integração nativos.
