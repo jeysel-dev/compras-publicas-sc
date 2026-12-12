@@ -1,0 +1,124 @@
+{{ define "title" }}Fornecedores por Segmento — Compras Públicas SC{{ end }}
+{{ define "content" }}
+<div class="breadcrumb"><a href="/">Início</a> / Segmentos</div>
+<h1>Fornecedores por Segmento</h1>
+<p class="page-intro">
+  Ranking dos maiores fornecedores por ramo de atividade e listagem pesquisável dos contratos individuais,
+  compartilhando os mesmos filtros de segmento, fornecedor e vigência.
+</p>
+
+<form id="form-filtros-segmentos" class="filter-bar">
+  <label class="filter-field">
+    Ramo de atividade
+    <select id="filtro-ramo">
+      <option value="">Todos os ramos</option>
+    </select>
+  </label>
+  <label class="filter-field">
+    Fornecedor
+    <input id="filtro-nome-fornecedor" type="search" placeholder="Buscar por nome…" />
+  </label>
+  <label class="filter-field">
+    Vigente a partir de
+    <input id="filtro-periodo-de" type="date" />
+  </label>
+  <label class="filter-field">
+    Vigente até
+    <input id="filtro-periodo-ate" type="date" />
+  </label>
+  <div class="filter-actions">
+    <button type="submit" class="btn-primary">Pesquisar</button>
+    <button type="button" id="btn-limpar-segmentos" class="btn-secondary">Limpar</button>
+  </div>
+</form>
+
+<section>
+  <div class="section-header">
+    <div>
+      <h2 id="titulo-grafico-segmentos">Top 15 fornecedores por segmento</h2>
+      <p class="section-desc">Compare o valor contratado por fornecedor em barras horizontais ou mapa proporcional (Treemap).</p>
+    </div>
+    <div class="chart-controls">
+      <label class="inline-control">
+        Exibir
+        <select id="filtro-top-n-segmentos">
+          <option value="10">Top 10</option>
+          <option value="15" selected>Top 15</option>
+          <option value="20">Top 20</option>
+          <option value="30">Top 30</option>
+          <option value="50">Top 50</option>
+        </select>
+      </label>
+      <div class="segmented-control" role="group" aria-label="Tipo de gráfico">
+        <button type="button" id="btn-modo-barras" class="segmented-btn active" aria-pressed="true">Barras</button>
+        <button type="button" id="btn-modo-treemap" class="segmented-btn" aria-pressed="false">Treemap</button>
+      </div>
+    </div>
+  </div>
+  <div class="chart-card">
+    <div id="chart-fornecedor-por-segmento" class="chart"></div>
+    <p id="legenda-fornecedor-por-segmento" class="chart-legend"></p>
+  </div>
+</section>
+
+<section id="contratos">
+  <div class="section-header">
+    <div>
+      <h2>Contratos individuais</h2>
+      <p id="resumo-contratos-segmentos" class="section-desc">Detalhamento dos contratos que compõem o recorte selecionado.</p>
+    </div>
+    <div class="chart-controls">
+      <div class="segmented-control" role="group" aria-label="Visualização da tabela">
+        <button type="button" id="btn-tabela-agrupada" class="segmented-btn active" aria-pressed="true">Por ramo</button>
+        <button type="button" id="btn-tabela-plana" class="segmented-btn" aria-pressed="false">Lista plana</button>
+      </div>
+      <button type="button" id="btn-export-segmentos" class="btn-export">Exportar CSV</button>
+    </div>
+  </div>
+
+  <form id="form-filtros-contratos" class="filter-bar">
+    <label class="filter-field">
+      Ramo de atividade
+      <select id="filtro-ramo-contratos">
+        <option value="">Todos os ramos</option>
+      </select>
+    </label>
+    <label class="filter-field">
+      Fornecedor
+      <input id="filtro-nome-fornecedor-contratos" type="search" placeholder="Buscar por nome…" />
+    </label>
+    <label class="filter-field">
+      Vigente a partir de
+      <input id="filtro-periodo-de-contratos" type="date" />
+    </label>
+    <label class="filter-field">
+      Vigente até
+      <input id="filtro-periodo-ate-contratos" type="date" />
+    </label>
+    <div class="filter-actions">
+      <button type="submit" class="btn-primary">Pesquisar</button>
+      <button type="button" id="btn-limpar-contratos" class="btn-secondary">Limpar</button>
+    </div>
+  </form>
+
+  <div id="contratos-agrupados" class="ramo-groups"></div>
+
+  <div id="card-tabela-plana" class="table-card" hidden>
+    <table id="tabela-fornecedor-por-segmento" class="data-table">
+      <thead>
+        <tr>
+          <th>Fornecedor</th>
+          <th>Contrato</th>
+          <th>Ramo</th>
+          <th class="num">Valor atual</th>
+          <th>Vigência</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="table-actions">
+    <button type="button" id="btn-ver-mais-fornecedor-por-segmento" class="btn-ver-mais" hidden>Ver mais</button>
+  </div>
+</section>
+{{ end }}

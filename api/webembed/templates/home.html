@@ -1,0 +1,89 @@
+{{ define "title" }}Compras Públicas SC — Painel de transparência{{ end }}
+{{ define "content" }}
+<section class="hero">
+  <p class="eyebrow">Painel de transparência · Estado de Santa Catarina</p>
+  <p class="lead">
+    Acompanhamento analítico dos contratos públicos firmados pelo Estado a partir de
+    <span class="ano-cobertura">2016</span>, com modelagem em camadas (dbt + PostgreSQL) e
+    tratamento auditável de qualidade sobre dados abertos oficiais.
+  </p>
+</section>
+
+<section class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Contratos</div>
+    <div class="kpi-value" id="kpi-total-contratos">—</div>
+  </div>
+  <div class="kpi-card kpi-card--highlight">
+    <div class="kpi-label">Valor contratado</div>
+    <div class="kpi-value" id="kpi-valor-total">—</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Fornecedores distintos</div>
+    <div class="kpi-value" id="kpi-fornecedores-distintos">—</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Órgãos distintos</div>
+    <div class="kpi-value" id="kpi-orgaos-distintos">—</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Contratos com aditivo</div>
+    <div class="kpi-value" id="kpi-contratos-com-aditivo">—</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Última atualização</div>
+    <div class="kpi-value" id="kpi-ultima-atualizacao">—</div>
+  </div>
+</section>
+
+<section class="home-chart-section">
+  <div class="section-header">
+    <div>
+      <h2>Evolução anual do valor contratado</h2>
+      <p class="section-desc">Total contratado por ano de assinatura (excluindo outliers sinalizados).</p>
+    </div>
+    <a class="finding-link" href="/serie-temporal">Ver série mensal completa →</a>
+  </div>
+  <div class="chart-card">
+    <div id="chart-home-evolucao" class="chart chart--compact"></div>
+  </div>
+</section>
+
+<section class="findings">
+  <div class="finding-card finding-fornecedor">
+    <div class="finding-label">Achado · Fornecedor</div>
+    <div class="finding-value" id="achado-maior-fornecedor-valor">—</div>
+    <p class="finding-desc" id="achado-maior-fornecedor-desc">Carregando…</p>
+    <a class="finding-link" href="/fornecedores">Explorar fornecedores →</a>
+  </div>
+  <div class="finding-card finding-concentracao">
+    <div class="finding-label">Achado · Concentração</div>
+    <div class="finding-value" id="achado-concentracao-valor">—</div>
+    <p class="finding-desc" id="achado-concentracao-desc">Carregando…</p>
+    <a class="finding-link" href="/fornecedores">Explorar concentração →</a>
+  </div>
+</section>
+
+<section class="link-section">
+  <h2>Explorar por tema</h2>
+  <p class="section-desc">Cada painel reúne gráficos, rankings e tabelas com os mesmos critérios de qualidade.</p>
+  <div class="link-grid">
+    <a class="link-card" href="/aditivos">
+      <div class="link-card-title">Aditivos e Escalada de Custo</div>
+      <div class="link-card-desc">Evolução anual, variação por modalidade (referência legal de 25%) e Top 20 maiores aditivos.</div>
+    </a>
+    <a class="link-card" href="/segmentos">
+      <div class="link-card-title">Fornecedores por Segmento</div>
+      <div class="link-card-desc">Top fornecedores por ramo de atividade e consulta detalhada de contratos com exportação CSV.</div>
+    </a>
+    <a class="link-card" href="/orgaos">
+      <div class="link-card-title">Órgãos e Concorrência</div>
+      <div class="link-card-desc">Diversidade de vencedores por ano (Lei 14.133/2021) e perfil de volume/valor por órgão.</div>
+    </a>
+    <a class="link-card" href="/qualidade">
+      <div class="link-card-title">Qualidade de Dados e Metodologia</div>
+      <div class="link-card-desc">Ranking de inconsistências por órgão, tratamento de outliers e regras de cobertura temporal.</div>
+    </a>
+  </div>
+</section>
+{{ end }}

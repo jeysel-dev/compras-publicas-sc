@@ -124,31 +124,83 @@ services:
       - compras_network
     profiles: ["pipeline"]
 
-  # ── API (FastAPI, spec 012) ─────────────────────────────────────────────────
-  # Serving layer, lê as marts já materializadas pelo dbt. Perfil próprio —
-  # não sobe por padrão, igual ao dbt/pipeline.
+  # ── API Go (serving layer distroless, spec 047) ────────────────────────────
+  # Mesma imagem distroless/static (~27 MB) publicada no GHCR e no k3s.
   api:
     build:
       context: .
       dockerfile: api/Dockerfile
     container_name: compras_api
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false
     environment:
       POSTGRES_HOST:     postgres
       POSTGRES_PORT:     5432
       POSTGRES_DB:       ${POSTGRES_DB:-compras_publicas}
       POSTGRES_USER:     ${POSTGRES_USER:-cp_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cp_pass}
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-300}
     ports:
       - "8000:8000"
-    volumes:
-      - ./api:/usr/app/api
     depends_on:
       postgres:
         condition: service_healthy
     networks:
       - compras_network
     profiles: ["api"]
+
+  # ── API Go (dev/testes, spec 047) ──────────────────────────────────────────
+  # Ambiente Docker-first para rodar `go test -v -race -tags=integration ./...`
+  # sem instalar Go no host.
+  api-dev:
+    image: golang:1.24-bookworm
+    container_name: compras_api_dev
+    working_dir: /usr/app/api
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      POSTGRES_HOST:     postgres
+      POSTGRES_PORT:     5432
+      POSTGRES_DB:       ${POSTGRES_DB:-compras_publicas}
+      POSTGRES_USER:     ${POSTGRES_USER:-cp_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cp_pass}
+      CGO_ENABLED:       "1"
+    volumes:
+      - ./api:/usr/app/api
+      - go_pkg_cache:/go/pkg/mod
+    networks:
+      - compras_network
+    profiles: ["api-dev"]
+
+  # ── Ingestão Go (dev, spec 046) ────────────────────────────────────────────
+  # Ambiente Docker-first para desenvolver, testar e compilar o CLI `ingest/`
+  # sem precisar instalar Go no host. Compartilha a rede compras_network para
+  # rodar testes de integração direto contra o container postgres.
+  # Uso:
+  #   docker compose --profile ingest-dev run --rm ingest-dev go test -v -race ./...
+  ingest-dev:
+    image: golang:1.24-bookworm
+    container_name: compras_ingest_dev
+    working_dir: /usr/app/ingest
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      POSTGRES_HOST:     postgres
+      POSTGRES_PORT:     5432
+      POSTGRES_DB:       ${POSTGRES_DB:-compras_publicas}
+      POSTGRES_USER:     ${POSTGRES_USER:-cp_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cp_pass}
+      CGO_ENABLED:       "1"
+    volumes:
+      - ./ingest:/usr/app/ingest
+      - ./dbt:/usr/app/dbt:ro
+      - go_pkg_cache:/go/pkg/mod
+    networks:
+      - compras_network
+    profiles: ["ingest-dev"]
 
 # ── Rede compartilhada ───────────────────────────────────────────────────────
 networks:
@@ -160,3 +212,4 @@ volumes:
   pgdata:
   pglog:
   pgadmin_data:
+  go_pkg_cache:

@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 
 export default defineConfig({
   build: {
-    outDir: "../api/app/static",
+    outDir: "../api/webembed/static",
     emptyOutDir: true,
     manifest: true,
     rollupOptions: {

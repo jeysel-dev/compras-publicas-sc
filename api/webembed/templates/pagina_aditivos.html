@@ -1,0 +1,126 @@
+{{ define "title" }}Aditivos e Escalada de Custo — Compras Públicas SC{{ end }}
+{{ define "content" }}
+<div class="breadcrumb"><a href="/">Início</a> / Aditivos e Escalada de Custo</div>
+<h1>Aditivos e Escalada de Custo</h1>
+<p class="page-intro">
+  Análise da variação de valor entre a assinatura original e o valor atual dos contratos
+  (<code>vl_atual - vl_original</code>), cruzada por ano, modalidade de licitação e maiores aditivos
+  individuais — com referência ao limite legal padrão de 25% (Leis 8.666/1993 e 14.133/2021).
+</p>
+
+<form id="form-filtros-aditivos" class="filter-bar">
+  <label class="filter-field">
+    Órgão
+    <select id="filtro-orgao">
+      <option value="">Todos os órgãos</option>
+    </select>
+  </label>
+  <label class="filter-field">
+    Modalidade
+    <select id="filtro-modalidade">
+      <option value="">Todas as modalidades</option>
+    </select>
+  </label>
+  <label class="filter-field">
+    A partir de
+    <select id="filtro-ano-inicio">
+      <option value="">Todos os anos</option>
+    </select>
+  </label>
+  <label class="filter-field">
+    Até
+    <select id="filtro-ano-fim">
+      <option value="">Todos os anos</option>
+    </select>
+  </label>
+  <div class="filter-actions">
+    <button type="submit" class="btn-primary">Pesquisar</button>
+    <button type="button" id="btn-limpar-aditivos" class="btn-secondary">Limpar</button>
+  </div>
+</form>
+
+<section>
+  <div class="section-header">
+    <div>
+      <h2>Escalada de custo por ano de assinatura</h2>
+      <p id="desc-escalada-custo" class="section-desc">
+        Contratos com acréscimo de valor (<code>vl_variacao &gt; 0</code>): valor total acrescido (barras) e variação percentual ponderada (linha).
+      </p>
+    </div>
+    <div class="chart-controls">
+      <div class="segmented-control" role="group" aria-label="Tipo de variação de valor">
+        <button type="button" id="btn-var-acrescimo" class="segmented-btn active" aria-pressed="true">Acréscimos</button>
+        <button type="button" id="btn-var-reducao" class="segmented-btn" aria-pressed="false" title="Contratos com valor atual menor que o original (saldos não executados no encerramento e supressões)">Reduções</button>
+        <button type="button" id="btn-var-todos" class="segmented-btn" aria-pressed="false">Saldo líquido</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div id="chart-escalada-custo" class="chart"></div>
+    <p id="legenda-escalada-custo" class="chart-legend"></p>
+  </div>
+</section>
+
+<section id="modalidade">
+  <h2>Variação de custo por modalidade (ponderada pelo valor)</h2>
+  <p id="desc-variacao-modalidade" class="section-desc">
+    Recorte ativo: <strong>acréscimos</strong> (<code>vl_variacao &gt; 0</code>). Altere no seletor acima para comparar com reduções/encerramentos ou saldo líquido.
+  </p>
+  <p id="insight-variacao-custo-modalidade" class="page-intro"></p>
+  <div class="chart-card">
+    <div id="chart-variacao-custo-modalidade" class="chart"></div>
+  </div>
+  <div class="table-card">
+    <table id="tabela-variacao-custo-modalidade" class="data-table">
+      <thead>
+        <tr>
+          <th>Modalidade</th>
+          <th class="num">Contratos com aditivo</th>
+          <th class="num">Variação ponderada</th>
+          <th class="num">Mediana</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="table-actions">
+    <button type="button" id="btn-ver-mais-variacao-custo-modalidade" class="btn-ver-mais" hidden>Ver mais</button>
+  </div>
+</section>
+
+<section id="top-aditivos">
+  <div class="section-header">
+    <div>
+      <h2 id="titulo-top-aditivos">Top 20 maiores aditivos de acréscimo</h2>
+      <p class="section-desc">Contratos com maior variação absoluta positiva, excluindo inconsistências e valores suspeitos.</p>
+    </div>
+    <div class="chart-controls">
+      <label class="inline-control">
+        Exibir
+        <select id="filtro-top-n-aditivos">
+          <option value="20" selected>Top 20</option>
+          <option value="30">Top 30</option>
+          <option value="50">Top 50</option>
+        </select>
+      </label>
+      <button type="button" id="btn-export-top-aditivos" class="btn-export">Exportar CSV</button>
+    </div>
+  </div>
+  <div class="table-card">
+    <table id="tabela-top-aditivos" class="data-table">
+      <thead>
+        <tr>
+          <th>Contrato</th>
+          <th>Órgão</th>
+          <th>Fornecedor</th>
+          <th class="num">Valor original</th>
+          <th class="num">Variação</th>
+          <th class="num">%</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+{{ end }}

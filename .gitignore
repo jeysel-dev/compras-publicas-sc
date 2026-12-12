@@ -48,8 +48,9 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# ── web/ (Vite, spec 012) — build output servido pelo FastAPI ─────────────────
-api/app/static/
+# ── web/ (Vite, spec 012/047) — build output embutido na API Go via embed.FS ──
+api/webembed/static/*
+!api/webembed/static/.gitkeep
 
 # ── IDEs e editores ───────────────────────────────────────────────────────────
 .vscode/settings.json

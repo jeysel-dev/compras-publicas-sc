@@ -8,6 +8,20 @@
 # Contexto de build: raiz do repo, não ./dbt — este Dockerfile referencia
 # dbt/ explicitamente (ver docs/specs/009-automacao-da-ingestao/spec.md).
 # ─────────────────────────────────────────────────────────────────────────────
+# ─────────────────────────────────────────────────────────────────────────────
+# Stage 1: compila o binário estático CLI de ingestão em Go (spec 046)
+# ─────────────────────────────────────────────────────────────────────────────
+FROM golang:1.24-alpine AS ingest-build
+
+WORKDIR /src/ingest
+COPY ingest/go.mod ingest/go.sum ./
+RUN go mod download
+COPY ingest/ ./
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/ingest ./cmd/ingest
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Stage 2: imagem final da rotina de ingestão + dbt
+# ─────────────────────────────────────────────────────────────────────────────
 FROM ubuntu:24.04
 
 ARG DEBIAN_FRONTEND=noninteractive
@@ -52,6 +66,9 @@ COPY dbt/ .
 # dbt_packages é gitignored (não commitado) — resolver as dependências
 # (dbt_utils) em build time, não a cada execução do job.
 RUN dbt deps
+
+# Binário estático Go de ingestão (spec 046), coexistindo com scripts/ durante a transição.
+COPY --from=ingest-build /out/ingest /usr/local/bin/ingest
 
 RUN chmod +x scripts/ingest.sh && mkdir -p /var/log/compras-publicas
 

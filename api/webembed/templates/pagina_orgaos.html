@@ -1,0 +1,99 @@
+{{ define "title" }}Órgãos e Concorrência — Compras Públicas SC{{ end }}
+{{ define "content" }}
+<div class="breadcrumb"><a href="/">Início</a> / Órgãos e Concorrência</div>
+<h1>Órgãos e Concorrência Licitatória</h1>
+<p class="page-intro">
+  Evolução da diversidade de vencedores por processo licitatório ao longo dos anos e perfil de contratação
+  das unidades gestoras do Estado.
+</p>
+
+<form id="form-filtros-orgaos" class="filter-bar">
+  <label class="filter-field">
+    Órgão (para concorrência)
+    <select id="filtro-orgao">
+      <option value="">Todos os órgãos</option>
+    </select>
+  </label>
+  <label class="filter-field">
+    A partir de
+    <select id="filtro-ano-inicio">
+      <option value="">Todos os anos</option>
+    </select>
+  </label>
+  <label class="filter-field">
+    Até
+    <select id="filtro-ano-fim">
+      <option value="">Todos os anos</option>
+    </select>
+  </label>
+  <div class="filter-actions">
+    <button type="submit" class="btn-primary">Pesquisar</button>
+    <button type="button" id="btn-limpar-orgaos" class="btn-secondary">Limpar</button>
+  </div>
+</form>
+
+<section>
+  <h2>Diversidade de vencedores por ano de abertura</h2>
+  <p class="section-desc">
+    Proporção de processos licitatórios vencidos por um único fornecedor vs. múltiplos fornecedores distintos
+    (marcação da Nova Lei de Licitações — Lei 14.133/2021).
+  </p>
+  <div class="chart-card">
+    <div id="chart-diversidade-vencedores" class="chart"></div>
+  </div>
+</section>
+
+<section id="perfil">
+  <div class="section-header">
+    <div>
+      <h2>Perfil de contratação dos órgãos</h2>
+    </div>
+    <div class="chart-controls">
+      <label class="inline-control">
+        Rankings
+        <select id="filtro-top-n-orgaos">
+          <option value="10" selected>Top 10</option>
+          <option value="20">Top 20</option>
+          <option value="50">Top 50</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <div class="chart-card">
+    <div id="chart-perfil-orgaos" class="chart chart--compact"></div>
+  </div>
+
+  <div class="ranking-grid">
+    <div>
+      <h2>Top órgãos por quantidade de contratos</h2>
+      <div class="table-card">
+        <table id="tabela-ranking-quantidade" class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Órgão</th>
+              <th class="num">Contratos</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Top órgãos por valor contratado</h2>
+      <div class="table-card">
+        <table id="tabela-ranking-valor" class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Órgão</th>
+              <th class="num">Valor total</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{{ end }}
