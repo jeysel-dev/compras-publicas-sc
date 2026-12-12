@@ -20,7 +20,7 @@ Projeto end-to-end de **Analytics Engineering** que ingere dados abertos de cont
 
 ```mermaid
 flowchart LR
-    PORTAL["Portal da Transparência SC<br/>(CSV de contratos)"] -->|HEAD ETag + retry/timeout<br/>process_csv.py + quarentena| RAW[("PostgreSQL<br/>raw.contratos")]
+    PORTAL["Portal da Transparência SC<br/>(CSV de contratos)"] -->|HEAD ETag + retry/timeout<br/>CLI Go (ingest) + quarentena| RAW[("PostgreSQL<br/>raw.contratos")]
     RAW --> STG["dbt: staging<br/>stg_contratos (corte 2016+, flags)<br/>stg_dim_datas (date_spine)"]
     STG --> INT["dbt: intermediate<br/>regras de negócio, macros<br/>e agregações por dimensão"]
     INT --> DIMS[("marts: dims & facts<br/>dim_orgaos · dim_fornecedores<br/>dim_modalidades · dim_ramos<br/>dim_datas · fct_contratos<br/>fct_aditivos · fct_contratos_ramo")]
@@ -33,7 +33,7 @@ flowchart LR
 
 | Camada | Tecnologia | Responsabilidade |
 |---|---|---|
-| **Ingestão** | Go 1.24 (`ingest/`, `pgx.CopyFrom`) + Bash/dbt | CLI estático (`process` e `upsert`) com validação tolerante de schema, reparo de aspas fora de RFC 4180, quarentena cumulativa e upsert transacional |
+| **Ingestão** | Go 1.24 (`ingest/`, `pgx.CopyFrom`) + Bash/dbt | CLI estático (`process`, `upsert` e `gen-seed`, ~8,9 MB) com validação tolerante de schema, reparo de aspas fora de RFC 4180, quarentena cumulativa e upsert transacional |
 | **Warehouse** | PostgreSQL 16 (prod/CI) · 17 (dev local) | Schemas isolados (`raw`, `staging`, `intermediate`, `marts`, `control`) com índices nos marts |
 | **Transformação & Qualidade** | dbt-core 1.9 (`dbt-postgres`) + `sqlfluff` | Modelagem em camadas, macros reutilizáveis (`normalizar_modalidade`, `classificar_ramo_atividade`), `vars` de outliers e testes genéricos/singulares |
 | **Serving & Frontend** | Go 1.24 (`chi` + `Huma v2` + `pgx/v5` + `sqlc` + `html/template`) + Vite/TS/ECharts 6 | Binário único `distroless/static` (~27,5 MB) com `embed.FS`, 7 páginas analíticas, OpenAPI 3.1 automático, streaming direto de `pgx.Rows` e cache TTL thread-safe |
@@ -61,7 +61,7 @@ O núcleo analítico vive em [`dbt/`](dbt/), seguindo a arquitetura `staging →
 - **Execução em ordem de DAG (`dbt build`):** falhas em `staging` interrompem o pipeline antes de materializar os `marts`.
 - **Testes genéricos:** `not_null`, `unique`, `accepted_values` e `dbt_utils.unique_combination_of_columns` nas chaves compostas dos marts.
 - **Testes singulares ([`dbt/tests/`](dbt/tests/)):** cobertura oficial `>= 2016` (`assert_stg_contratos_cobertura_oficial`), integridade de grão de processos (`assert_int_processos_grao_bate`), guard de `LAG()` sem buraco de ano (`assert_mart_contratos_temporal_lag_sem_buraco`), consistência entre recortes temporais e validação de variação de custo/diversidade.
-- **Privilégio mínimo:** recomenda-se usar credenciais separadas no PostgreSQL entre o pipeline dbt (escrita nos schemas `raw`/`staging`/`intermediate`/`marts`) e a API FastAPI (`SELECT` apenas no schema `marts`).
+- **Privilégio mínimo:** recomenda-se usar credenciais separadas no PostgreSQL entre o pipeline dbt (escrita nos schemas `raw`/`staging`/`intermediate`/`marts`) e a API Go (`SELECT` apenas no schema `marts`).
 
 ---
 
@@ -69,15 +69,15 @@ O núcleo analítico vive em [`dbt/`](dbt/), seguindo a arquitetura `staging →
 
 | Decisão | Motivação | Referência |
 |---|---|---|
-| **Processamento robusto do CSV + quarentena** | O CSV real do portal contém aspas escapadas fora de RFC 4180 e colunas aditivas; `process_csv.py` filtra o schema conhecido, repara linhas recuperáveis e isola o restante em quarentena | [Spec 017](docs/specs/017-validacao-schema-tolerante/spec.md) · [Spec 019](docs/specs/019-processamento-robusto-do-CSV-real/spec.md) |
+| **Processamento robusto do CSV + quarentena** | O CSV real do portal contém aspas escapadas fora de RFC 4180 e colunas aditivas; o subcomando `ingest process` (Go) filtra o schema conhecido, repara linhas recuperáveis e isola o restante em quarentena | [Spec 017](docs/specs/017-validacao-schema-tolerante/spec.md) · [Spec 019](docs/specs/019-processamento-robusto-do-CSV-real/spec.md) |
 | **Detecção de outliers extremos (`fl_valor_suspeito`)** | Corrige distorções de ~R$ 32,5 bi causadas por erros de digitação na fonte sem apagar registros de `raw` | [Spec 021](docs/specs/021-levantamento-outliers-valor-extremo/spec.md) |
-| **Migração Evidence.dev → FastAPI + Vite/ECharts** | Substitui build estático por serving layer dinâmico com filtros de ano, cache-busting via manifest Vite e cursor server-side streaming para evitar OOM | [Spec 012](docs/specs/012-eixo-frontend-biblioteca-grafico/spec.md) · [Spec 022](docs/specs/022-deploy-fastapi-frontend-k3s/spec.md) · [Spec 027](docs/specs/027-cache-busting-vite-static/spec.md) |
+| **Migração Evidence.dev → serving dinâmico + Vite/ECharts** | Substitui build estático por serving layer dinâmico (inicialmente FastAPI, hoje Go — ver ADR-002) com filtros de ano e cache-busting via manifest Vite | [Spec 012](docs/specs/012-eixo-frontend-biblioteca-grafico/spec.md) · [Spec 022](docs/specs/022-deploy-fastapi-frontend-k3s/spec.md) · [Spec 027](docs/specs/027-cache-busting-vite-static/spec.md) |
 | **Grão anual em `mart_concentracao_fornecedor`** | Permite filtro de intervalo `ano_inicio`/`ano_fim` com recálculo exato de ranking e participação no SQL | [Spec 024](docs/specs/024-dedup-topn-sql-concentracao-fornecedor/spec.md) · [Spec 029](docs/specs/029-filtro-ano-marts-sem-coluna-ano/spec.md) |
 | **Fronteira de cobertura temporal (2016+)** | Corta a cauda pré-2016 (esparsa e não auditada) em um ponto único em `stg_contratos`, preservando `raw.contratos` intacta | [Spec 034](docs/specs/034-fronteira-cobertura-temporal-2016/spec.md) |
-| **Suíte de integração contra Postgres real no CI** | Garante que dbt (`seed` + `build` + testes) e API (`pytest`) validam o contrato completo sem mocks | [Spec 033](docs/specs/033-suite-testes-automatizada/spec.md) |
+| **Suíte de integração contra Postgres real no CI** | Garante que dbt (`seed` + `build` + testes), ingestão e API (`go test -race -tags=integration`) validam o contrato completo sem mocks | [Spec 033](docs/specs/033-suite-testes-automatizada/spec.md) |
 | **Consolidação 13 → 7 páginas + agregação SQL server-side** | Unifica gráficos/tabelas por domínio (com redirects `308`), reduz payload de ~15 MB para ~1 KB, troca pizza por barra empilhada 100% e adiciona exportação CSV | [ADR-001](docs/adr/001-consolidacao-dashboard-dataviz-e-agregacao-sql.md) |
 | **Atualização incremental via upsert do Portal (`upsert_csv.py` → `ingest/` Go)** | Substitui o antigo endpoint CKAN (descontinuado em 404) por upsert idempotente `(cdunidadegestora, nucontrato)` com `pgx.CopyFrom` | [Spec 039](docs/specs/039-estrategia-atualizacao-dados-portal/spec.md) · [Spec 046](docs/specs/046-cli-ingestao-go/spec.md) |
-| **Migração da API FastAPI → Go (`distroless/static`)** | Reduz imagem Docker de 372 MB para 27,5 MB (−92,6%) e consumo de RAM em streaming para ~8 MiB, mantendo 100% do contrato OpenAPI 3.1 (`Huma v2`) e SQL explícito (`sqlc` + `pgx/v5`) | [Spec 047](docs/specs/047-serving-api-go/spec.md) · [ADR-002](docs/adr/002-migracao-serving-api-fastapi-para-go.md) |
+| **Migração da API FastAPI → Go (`distroless/static`)** | Motivada por `OOMKilled` em `/api/v1/escalada-custo` sob 512Mi: reduz imagem Docker de 372 MB para 27,5 MB (−92,6%), RAM em streaming para ~8 MiB (limites k3s `128Mi/1Gi` → `32Mi/256Mi`) e startup para ~0,1s, mantendo 100% do contrato OpenAPI 3.1 (`Huma v2`) e SQL explícito (`sqlc` + `pgx/v5`) | [Spec 047](docs/specs/047-serving-api-go/spec.md) · [ADR-002](docs/adr/002-migracao-serving-api-fastapi-para-go.md) |
 
 ---
 
@@ -97,7 +97,7 @@ O núcleo analítico vive em [`dbt/`](dbt/), seguindo a arquitetura `staging →
 
 ```text
 compras-publicas-sc/
-├── .github/workflows/       # CI/CD — dbt build, pytest (API + pipeline), build web e GHCR
+├── .github/workflows/       # CI/CD — dbt build, sqlfluff, go test -race (ingest + API), build web, GHCR e dbt docs
 ├── .gitattributes           # Linguist overrides (SQL detectável; docs/seeds/static ignorados)
 ├── postgres/                # Imagem PostgreSQL 17 local
 ├── dbt/
@@ -105,8 +105,8 @@ compras-publicas-sc/
 │   ├── macros/              # generate_schema_name, normalizar_modalidade, classificar_ramo_atividade
 │   ├── seeds/               # CSV base dos contratos + schema
 │   ├── tests/               # Asserts SQL (invariantes de negócio e cobertura)
-│   └── scripts/             # ingest.sh, process_csv.py + testes unitários (tests/)
-├── ingest/                  # CLI Go 1.24 (process + upsert com pgx.CopyFrom)
+│   └── scripts/             # ingest.sh (orquestra o CLI Go + dbt)
+├── ingest/                  # CLI Go 1.24 estático (process · upsert via pgx.CopyFrom · gen-seed)
 ├── api/                     # Serving API Go 1.24 (chi + Huma v2 + sqlc + html/template + embed.FS)
 ├── web/                     # Frontend Vite + TypeScript + ECharts 6 (embutido em api/webembed/static)
 ├── deploy/k8s/              # Deployment/Service/NetworkPolicy + overlays staging/production
@@ -162,7 +162,7 @@ cd web
 npm ci --legacy-peer-deps
 npm run dev        # Vite dev server consumindo a API em localhost:8000
 npm test           # testes unitários (node --test)
-npm run build      # tsc + vite build → api/app/static
+npm run build      # tsc + vite build → api/webembed/static (embutido via embed.FS)
 ```
 
 ### Documentação do dbt e PgAdmin (opcionais)
