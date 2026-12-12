@@ -100,13 +100,15 @@ models:
         description: "Tipo do aditivo: Valor e Prazo, Somente Valor, Somente Prazo"
         tests:
           - accepted_values:
-              values: ['Valor e Prazo', 'Somente Valor', 'Somente Prazo', 'Sem alteração']
+              arguments:
+                values: ['Valor e Prazo', 'Somente Valor', 'Somente Prazo', 'Sem alteração']
 
       - name: tp_variacao_valor
         description: "Tipo de variação de valor: Acréscimo, Supressão, Sem variação"
         tests:
           - accepted_values:
-              values: ['Acréscimo', 'Supressão', 'Sem variação de valor']
+              arguments:
+                values: ['Acréscimo', 'Supressão', 'Sem variação de valor']
 
       - name: faixa_variacao
         description: "Faixa de variação: Acima de 25%, Até 25%, Redução ou sem variação"
@@ -206,7 +208,8 @@ models:
         description: "Classificação por porte: Micro, Pequeno, Médio, Grande"
         tests:
           - accepted_values:
-              values: ['Micro', 'Pequeno', 'Médio', 'Grande']
+              arguments:
+                values: ['Micro', 'Pequeno', 'Médio', 'Grande']
 
       - name: rank_por_valor
         description: "Ranking do fornecedor por valor total contratado"
@@ -297,7 +300,8 @@ models:
         description: "Tipo de variação: Acréscimo, Decréscimo ou Sem variação"
         tests:
           - accepted_values:
-              values: ['Acréscimo', 'Decréscimo', 'Sem variação']
+              arguments:
+                values: ['Acréscimo', 'Decréscimo', 'Sem variação']
 
       - name: fl_possui_aditivo
         description: "Flag indicando se o contrato possui aditivo"

@@ -1,8 +1,8 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # Compras Públicas — Imagem da rotina de ingestão (spec 009 / spec 015)
 #
-# Base: Ubuntu 24.04, mesmo padrão do dbt/Dockerfile (dev) — dbt-core 1.9 +
-# dbt-postgres 1.9. Adiciona curl (download do CSV) e postgresql-client
+# Base: Ubuntu 24.04, mesmo padrão do dbt/Dockerfile (dev) — dbt-core 1.12 +
+# dbt-postgres 1.11. Adiciona curl (download do CSV) e postgresql-client
 # (psql, usado pelo script pra ler/gravar control.pipeline_metadata).
 #
 # Contexto de build: raiz do repo, não ./dbt — este Dockerfile referencia
@@ -53,8 +53,8 @@ RUN python3 -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
 RUN pip install --no-cache-dir \
-    dbt-core==1.9.* \
-    dbt-postgres==1.9.*
+    dbt-core==1.12.* \
+    dbt-postgres==1.11.*
 
 WORKDIR /usr/app/dbt
 ENV DBT_PROFILES_DIR=/usr/app/dbt

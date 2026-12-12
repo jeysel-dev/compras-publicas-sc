@@ -78,7 +78,8 @@ models:
         description: "Classificação da variação de valor"
         tests:
           - accepted_values:
-              values: ['Acréscimo', 'Decréscimo', 'Sem variação']
+              arguments:
+                values: ['Acréscimo', 'Decréscimo', 'Sem variação']
 
       - name: fl_aditivo_inconsistente
         description: >

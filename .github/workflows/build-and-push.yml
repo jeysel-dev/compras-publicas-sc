@@ -68,7 +68,7 @@ jobs:
 
       - name: Instala dbt e sqlfluff
         run: |
-          pip install dbt-core==1.9.* dbt-postgres==1.9.* sqlfluff sqlfluff-templater-dbt
+          pip install dbt-core==1.12.* dbt-postgres==1.11.* sqlfluff sqlfluff-templater-dbt
 
       - name: Instala Go (specs 046 e 047)
         uses: actions/setup-go@v7

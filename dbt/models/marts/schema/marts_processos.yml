@@ -65,7 +65,8 @@ models:
         description: "Classificação: 'Fornecedor único' (qt_fornecedores_distintos = 1) ou 'Múltiplos fornecedores' (> 1)"
         tests:
           - accepted_values:
-              values: ['Fornecedor único', 'Múltiplos fornecedores']
+              arguments:
+                values: ['Fornecedor único', 'Múltiplos fornecedores']
 
       - name: rank_por_diversidade
         description: "Ranking do processo por quantidade de fornecedores distintos (1 = mais diverso)"

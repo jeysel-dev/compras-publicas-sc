@@ -26,7 +26,8 @@ models:
         tests:
           - not_null
           - accepted_values:
-              values: ['Geral', 'Órgão', 'Modalidade']
+              arguments:
+                values: ['Geral', 'Órgão', 'Modalidade']
 
       - name: ano_assinatura
         description: "Ano de assinatura do contrato"
