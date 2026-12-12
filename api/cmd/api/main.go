@@ -10,10 +10,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/jeysel/compras-publicas-sc/api/internal/config"
-	"github.com/jeysel/compras-publicas-sc/api/internal/db"
-	"github.com/jeysel/compras-publicas-sc/api/internal/httpapi"
-	"github.com/jeysel/compras-publicas-sc/api/internal/webpages"
+	"github.com/jeysel-dev/compras-publicas-sc/api/internal/config"
+	"github.com/jeysel-dev/compras-publicas-sc/api/internal/db"
+	"github.com/jeysel-dev/compras-publicas-sc/api/internal/httpapi"
+	"github.com/jeysel-dev/compras-publicas-sc/api/internal/webpages"
 )
 
 func main() {

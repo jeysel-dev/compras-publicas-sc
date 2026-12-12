@@ -18,6 +18,6 @@ replicas:
 # Promoção manual por SHA (spec 015): produção não segue `latest`
 # automaticamente; newTag deve ser um SHA já validado em staging.
 images:
-  - name: ghcr.io/jeysel/compras-publicas-sc/compras-publicas-api
+  - name: ghcr.io/jeysel-dev/compras-publicas-sc/compras-publicas-api
     newName: ghcr.io/jeysel/compras-publicas-sc/compras-publicas-api
     newTag: "2383a58"

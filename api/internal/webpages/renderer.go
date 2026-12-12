@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/jeysel/compras-publicas-sc/api/webembed"
+	"github.com/jeysel-dev/compras-publicas-sc/api/webembed"
 )
 
 // PageDef define o mapeamento rota -> template -> atributo data-page (ADR-001).

@@ -13,10 +13,10 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/jeysel/compras-publicas-sc/api/internal/cache"
-	"github.com/jeysel/compras-publicas-sc/api/internal/httpapi/dto"
-	"github.com/jeysel/compras-publicas-sc/api/internal/masking"
-	"github.com/jeysel/compras-publicas-sc/api/internal/sqlc"
+	"github.com/jeysel-dev/compras-publicas-sc/api/internal/cache"
+	"github.com/jeysel-dev/compras-publicas-sc/api/internal/httpapi/dto"
+	"github.com/jeysel-dev/compras-publicas-sc/api/internal/masking"
+	"github.com/jeysel-dev/compras-publicas-sc/api/internal/sqlc"
 )
 
 // API agrupa o pool pgx, queries geradas pelo sqlc e caches TTL por domínio.
