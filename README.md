@@ -87,7 +87,7 @@ API em Python/FastAPI → API em Go, medidas em 12/12/2026:
 - **Memória ociosa:** 46,4 MiB → 3,7 MiB (local, 30 s após subir, 1 CPU, limite de 512 MiB).
 - **Pico de memória:** 104 MiB → 44 MiB sob a mesma carga local (5 endpoints, 20 conexões, 1 CPU).
 - **Vazão de `escalada-custo` com 5.000 linhas:** 31 → 55 requisições/s, com p95 de 671 ms → 497 ms (carga local, 1 CPU).
-- **Em produção (só a versão Go):** sem carga gerada, cada réplica usou 25 MiB durante 10 minutos (versão `91c2bfb`).
+- **Em produção (só a versão Go):** sem carga gerada, cada réplica usou 25 MiB durante 10 minutos (medido em `91c2bfb`; produção em `7ee6d80` difere apenas em caminho de módulo Go, links e comentários).
 
 ---
 

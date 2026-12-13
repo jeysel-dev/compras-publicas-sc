@@ -61,6 +61,8 @@ O ganho depende do endpoint: de 1,8× a 10,5× em requisições por segundo, com
 
 Sem carga gerada, cada uma das 2 réplicas usou **25 MiB** durante 10 minutos (`kubectl top pod`, 21 amostras, 12/12/2026, versão `91c2bfb`). É o valor dessa janela, não um teto: o consumo varia com o tempo de vida do pod e com o tráfego. O consumo da versão Python em produção **não foi medido**, portanto não há comparação antes × depois em produção.
 
+**Equivalência de versão (`91c2bfb` medido × `7ee6d80` em produção):** após a transferência do repositório para `jeysel/compras-publicas-sc` (12/12/2026), produção passou a rodar `7ee6d80` em vez do `91c2bfb` medido acima. O diff entre os dois SHAs altera apenas o caminho de módulo/imports Go, links e comentários — nenhuma dependência, `Dockerfile`, lógica da API ou limite de recurso mudou (+35 bytes na imagem comprimida no GHCR). Os resultados acima permanecem válidos para a versão em produção.
+
 Configuração do pod (valores declarados, **não** consumo): antes, requests de 100m/128Mi e limits de 250m/1Gi; depois, requests de 50m/32Mi e limits de 250m/256Mi.
 
 ### Evidência técnica: cenário do OOM reproduzido
