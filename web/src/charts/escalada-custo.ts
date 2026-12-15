@@ -2,7 +2,7 @@ import * as echarts from "echarts";
 import type { FiltrosGrafico } from "./filtros";
 import { setLegendaExclusao } from "./legend";
 import { formatarMoedaBRL, formatarMoedaCompactaBRL, formatarPercentual } from "./format";
-import { isMobileViewport, tituloResponsivo } from "./theme";
+import { axisTheme, chartTheme, isMobileViewport, legendTheme, tituloResponsivo, tooltipTheme } from "./theme";
 
 export type TipoVariacao = "acrescimo" | "reducao" | "todos";
 
@@ -88,6 +88,9 @@ export async function renderEscaladaCusto(
 
   const resumo = (await resposta.json()) as EscaladaCustoResumo;
   const mobile = isMobileViewport();
+  const t = chartTheme();
+  const ax = axisTheme(t);
+  const corBarra = modo === "reducao" ? t.success : t.primary;
 
   const instanciaExistente = echarts.getInstanceByDom(container);
   const chart = instanciaExistente ?? echarts.init(container);
@@ -95,6 +98,7 @@ export async function renderEscaladaCusto(
     {
       title: tituloResponsivo(cfg.titulo),
       tooltip: {
+        ...tooltipTheme(t),
         trigger: "axis",
         axisPointer: { type: "cross" },
         formatter: (params: unknown) => {
@@ -113,24 +117,30 @@ export async function renderEscaladaCusto(
           ].join("<br/>");
         },
       },
-      legend: { bottom: 0, left: "center" },
+      legend: { ...legendTheme(t), bottom: 0, left: "center" },
       grid: { left: mobile ? 8 : 24, right: mobile ? 8 : 24, top: 52, bottom: 42, containLabel: true },
       xAxis: {
+        ...ax,
         type: "category",
         data: resumo.series.map((item) => String(item.ano_assinatura)),
       },
       yAxis: [
         {
+          ...ax,
           type: "value",
           name: mobile ? undefined : cfg.serieBarra,
           axisLabel: {
+            ...ax.axisLabel,
             formatter: (value: number) => formatarMoedaCompactaBRL(value),
           },
         },
         {
+          ...ax,
           type: "value",
           name: mobile ? undefined : "Variação ponderada (%)",
+          splitLine: { show: false },
           axisLabel: {
+            ...ax.axisLabel,
             formatter: (value: number) => `${value}%`,
           },
         },
@@ -140,7 +150,7 @@ export async function renderEscaladaCusto(
           name: cfg.serieBarra,
           type: "bar",
           yAxisIndex: 0,
-          itemStyle: { color: cfg.corBarra, borderRadius: modo === "reducao" ? [0, 0, 4, 4] : [4, 4, 0, 0] },
+          itemStyle: { color: corBarra, borderRadius: modo === "reducao" ? [0, 0, 4, 4] : [4, 4, 0, 0] },
           tooltip: {
             valueFormatter: (value: number | string) => formatarMoedaBRL(Number(value)),
           },
@@ -151,14 +161,14 @@ export async function renderEscaladaCusto(
           type: "line",
           yAxisIndex: 1,
           smooth: true,
-          itemStyle: { color: "#c2410c" },
+          itemStyle: { color: t.tertiary },
           ...(cfg.mostrarRefLegal
             ? {
                 markLine: {
                   silent: true,
                   symbol: "none",
-                  lineStyle: { type: "dashed", color: "#c2410c" },
-                  label: { formatter: "Ref. legal 25%", position: "insideEndTop" },
+                  lineStyle: { type: "dashed", color: t.tertiary },
+                  label: { formatter: "Ref. legal 25%", position: "insideEndTop", color: t.tertiary },
                   data: [{ yAxis: 25 }],
                 },
               }

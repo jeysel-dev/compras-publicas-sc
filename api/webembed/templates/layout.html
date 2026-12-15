@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{{ block "title" . }}Compras Públicas SC{{ end }}</title>
     <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("cp-sc-theme");
+          if (t === "dark" || t === "light") {
+            document.documentElement.setAttribute("data-theme", t);
+          }
+        } catch (e) {}
+      })();
+    </script>
     {{ range .MainCSS }}
     <link rel="stylesheet" href="{{ . }}" />
     {{ end }}
@@ -24,25 +34,46 @@
           </span>
           Compras Públicas SC
         </a>
-        <button
-          type="button"
-          class="navbar-toggle"
-          id="navbar-toggle"
-          aria-expanded="false"
-          aria-controls="navbar-links"
-          aria-label="Abrir menu"
-        >
-          <span class="navbar-toggle-icon" aria-hidden="true"></span>
-        </button>
-        <ul class="navbar-links" id="navbar-links">
-          <li><a href="/" class="{{ if eq .Page "home" }}active{{ end }}">Início</a></li>
-          <li><a href="/serie-temporal" class="{{ if eq .Page "serie-temporal" }}active{{ end }}">Série Temporal</a></li>
-          <li><a href="/aditivos" class="{{ if eq .Page "aditivos" }}active{{ end }}">Aditivos</a></li>
-          <li><a href="/fornecedores" class="{{ if eq .Page "fornecedores" }}active{{ end }}">Fornecedores</a></li>
-          <li><a href="/segmentos" class="{{ if eq .Page "segmentos" }}active{{ end }}">Segmentos</a></li>
-          <li><a href="/orgaos" class="{{ if eq .Page "orgaos" }}active{{ end }}">Órgãos</a></li>
-          <li><a href="/qualidade" class="{{ if eq .Page "qualidade" }}active{{ end }}">Qualidade</a></li>
-        </ul>
+        <div class="navbar-actions">
+          <ul class="navbar-links" id="navbar-links">
+            <li><a href="/" class="{{ if eq .Page "home" }}active{{ end }}">Início</a></li>
+            <li><a href="/serie-temporal" class="{{ if eq .Page "serie-temporal" }}active{{ end }}">Série Temporal</a></li>
+            <li><a href="/aditivos" class="{{ if eq .Page "aditivos" }}active{{ end }}">Aditivos</a></li>
+            <li><a href="/fornecedores" class="{{ if eq .Page "fornecedores" }}active{{ end }}">Fornecedores</a></li>
+            <li><a href="/segmentos" class="{{ if eq .Page "segmentos" }}active{{ end }}">Segmentos</a></li>
+            <li><a href="/orgaos" class="{{ if eq .Page "orgaos" }}active{{ end }}">Órgãos</a></li>
+            <li><a href="/qualidade" class="{{ if eq .Page "qualidade" }}active{{ end }}">Qualidade</a></li>
+          </ul>
+          <button
+            type="button"
+            class="theme-toggle"
+            id="theme-toggle"
+            aria-label="Alternar tema"
+            aria-pressed="false"
+          >
+            <svg class="theme-toggle__icon theme-toggle__icon--sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" /><path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" /><path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <svg class="theme-toggle__icon theme-toggle__icon--moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+            <span class="theme-toggle__label" data-theme-label>Escuro</span>
+          </button>
+          <button
+            type="button"
+            class="navbar-toggle"
+            id="navbar-toggle"
+            aria-expanded="false"
+            aria-controls="navbar-links"
+            aria-label="Abrir menu"
+          >
+            <span class="navbar-toggle-icon" aria-hidden="true"></span>
+          </button>
+        </div>
       </div>
     </nav>
 
@@ -59,7 +90,7 @@
           </p>
         </div>
         <div>
-          <h3 class="site-footer__title site-footer__title--caps">Navegação</h3>
+          <h3 class="site-footer__title">Navegação</h3>
           <ul class="site-footer__links">
             <li><a href="/">Início</a></li>
             <li><a href="/serie-temporal">Série Temporal</a></li>
@@ -71,7 +102,7 @@
           </ul>
         </div>
         <div>
-          <h3 class="site-footer__title site-footer__title--caps">Projeto</h3>
+          <h3 class="site-footer__title">Projeto</h3>
           <ul class="site-footer__links">
             <li><a href="https://github.com/jeysel/compras-publicas-sc">Código-fonte no GitHub</a></li>
             <li><a href="https://jeysel.github.io/compras-publicas-sc/">Catálogo & Linhagem (dbt docs)</a></li>

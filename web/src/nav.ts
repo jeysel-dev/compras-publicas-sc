@@ -43,7 +43,7 @@ export function initNavbarToggle(): void {
   });
 
   window.addEventListener("resize", () => {
-    if (window.innerWidth > 720) {
+    if (window.innerWidth > 920) {
       closeMenu();
     }
   });

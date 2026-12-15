@@ -1,7 +1,7 @@
 import * as echarts from "echarts";
 import type { FiltrosGrafico } from "./filtros";
 import { formatarPercentual } from "./format";
-import { isMobileViewport, tituloResponsivo } from "./theme";
+import { axisTheme, chartTheme, isMobileViewport, legendTheme, tituloResponsivo, tooltipTheme } from "./theme";
 
 interface DiversidadeVencedoresResumo {
   ano_abertura: number;
@@ -36,6 +36,8 @@ export async function renderDiversidadeVencedores(
   const percMultiplos = series.map((item) => Number(item.perc_multiplos));
   const percUnico = series.map((item) => Number((100 - Number(item.perc_multiplos)).toFixed(2)));
   const mobile = isMobileViewport();
+  const t = chartTheme();
+  const ax = axisTheme(t);
 
   const tem2021 = anos.includes("2021");
 
@@ -45,6 +47,7 @@ export async function renderDiversidadeVencedores(
     {
       title: tituloResponsivo("Proporção de diversidade de vencedores por ano"),
       tooltip: {
+        ...tooltipTheme(t),
         trigger: "axis",
         axisPointer: { type: "shadow" },
         formatter: (paramsList: Array<{ dataIndex: number }>) => {
@@ -60,30 +63,32 @@ export async function renderDiversidadeVencedores(
           ].join("<br/>");
         },
       },
-      legend: { bottom: 0, left: "center" },
+      legend: { ...legendTheme(t), bottom: 0, left: "center" },
       grid: { left: mobile ? 8 : 24, right: 16, top: 52, bottom: 42, containLabel: true },
       xAxis: {
+        ...ax,
         type: "category",
         data: anos,
       },
       yAxis: {
+        ...ax,
         type: "value",
         max: 100,
-        axisLabel: { formatter: (v: number) => `${v}%` },
+        axisLabel: { ...ax.axisLabel, formatter: (v: number) => `${v}%` },
       },
       series: [
         {
           name: "Múltiplos fornecedores",
           type: "bar",
           stack: "total",
-          itemStyle: { color: "#1d4ed8" },
+          itemStyle: { color: t.primary },
           data: percMultiplos,
           markLine: tem2021
             ? {
                 silent: true,
                 symbol: "none",
-                lineStyle: { type: "dashed", color: "#c2410c" },
-                label: { formatter: "Lei 14.133/2021", position: "insideEndTop" },
+                lineStyle: { type: "dashed", color: t.tertiary },
+                label: { formatter: "Lei 14.133/2021", position: "insideEndTop", color: t.tertiary },
                 data: [{ xAxis: "2021" }],
               }
             : undefined,
@@ -92,7 +97,7 @@ export async function renderDiversidadeVencedores(
           name: "Fornecedor único",
           type: "bar",
           stack: "total",
-          itemStyle: { color: "#cbd5e1" },
+          itemStyle: { color: t.mutedSeries },
           data: percUnico,
         },
       ],

@@ -9,7 +9,7 @@ import {
   formatarPercentual,
   truncarTexto,
 } from "./format";
-import { isMobileViewport } from "./theme";
+import { axisTheme, chartTheme, isMobileViewport, tooltipTheme } from "./theme";
 
 type ConcentracaoFornecedor = components["schemas"]["ConcentracaoFornecedor"];
 
@@ -76,6 +76,8 @@ export async function renderConcentracaoFornecedor(
 
   const instanciaExistente = echarts.getInstanceByDom(container);
   const chart = instanciaExistente ?? echarts.init(container);
+  const t = chartTheme();
+  const ax = axisTheme(t);
 
   if (top.length === 0) {
     chart.clear();
@@ -84,7 +86,7 @@ export async function renderConcentracaoFornecedor(
         text: "Nenhum fornecedor encontrado para os filtros selecionados.",
         left: "center",
         top: "middle",
-        textStyle: { color: "#64748b", fontSize: 14, fontWeight: "normal" },
+        textStyle: { color: t.textMuted, fontSize: 14, fontWeight: "normal" },
       },
     });
     setLegendaExclusao(
@@ -116,6 +118,7 @@ export async function renderConcentracaoFornecedor(
     chart.setOption(
       {
         tooltip: {
+          ...tooltipTheme(t),
           formatter: (info: unknown) => {
             const p = info as { name?: string; value?: number; data?: { perc?: number; orgao?: string } };
             const rotuloOrgao = filtradoPorOrgao ? "Órgão" : "Principal órgão";
@@ -142,7 +145,7 @@ export async function renderConcentracaoFornecedor(
               fontSize: 12,
               lineHeight: 16,
             },
-            itemStyle: { borderColor: "#fff", borderWidth: 2, gapWidth: 2 },
+            itemStyle: { borderColor: t.surface, borderWidth: 2, gapWidth: 2 },
             data: treemapData,
           },
         ],
@@ -156,6 +159,7 @@ export async function renderConcentracaoFornecedor(
     chart.setOption(
       {
         tooltip: {
+          ...tooltipTheme(t),
           trigger: "axis",
           axisPointer: { type: "shadow" },
           formatter: (params: unknown) => {
@@ -181,15 +185,19 @@ export async function renderConcentracaoFornecedor(
           containLabel: true,
         },
         xAxis: {
+          ...ax,
           type: "value",
           splitNumber: mobile ? 3 : 5,
           axisLabel: {
+            ...ax.axisLabel,
             formatter: (value: number) => formatarMoedaCompactaBRL(value),
           },
         },
         yAxis: {
+          ...ax,
           type: "category",
           axisLabel: {
+            ...ax.axisLabel,
             fontSize: mobile ? 11 : 12.5,
           },
           data: invertido.map((f) => truncarTexto(String(f.nm_contratado ?? f.id_contratado), maxChars)),
@@ -199,12 +207,12 @@ export async function renderConcentracaoFornecedor(
             name: filtradoPorOrgao ? "Valor contratado no órgão" : "Valor contratado no estado",
             type: "bar",
             barMaxWidth: 24,
-            itemStyle: { color: "#1d4ed8", borderRadius: [0, 4, 4, 0] },
+            itemStyle: { color: t.primary, borderRadius: [0, 4, 4, 0] },
             label: {
               show: true,
               position: "right",
               fontSize: mobile ? 10.5 : 12,
-              color: "#334155",
+              color: t.textMuted,
               formatter: (params: unknown) => {
                 const p = params as { dataIndex?: number };
                 const item = invertido[p.dataIndex ?? -1];

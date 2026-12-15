@@ -9,7 +9,7 @@ import {
   formatarPeriodo,
   truncarTexto,
 } from "./format";
-import { isMobileViewport } from "./theme";
+import { axisTheme, chartTheme, isMobileViewport, tooltipTheme } from "./theme";
 import { criarPaginador } from "./pagination";
 
 type FornecedorPorSegmentoGrafico = components["schemas"]["FornecedorPorSegmentoGrafico"];
@@ -97,6 +97,8 @@ export async function renderFornecedorPorSegmentoGrafico(
 
   const instanciaExistente = echarts.getInstanceByDom(container);
   const chart = instanciaExistente ?? echarts.init(container);
+  const t = chartTheme();
+  const ax = axisTheme(t);
 
   if (top.length === 0) {
     chart.clear();
@@ -105,7 +107,7 @@ export async function renderFornecedorPorSegmentoGrafico(
         text: "Nenhum fornecedor encontrado para os filtros selecionados.",
         left: "center",
         top: "middle",
-        textStyle: { color: "#64748b", fontSize: 14, fontWeight: "normal" },
+        textStyle: { color: t.textMuted, fontSize: 14, fontWeight: "normal" },
       },
     });
     setLegendaExclusao(legendaId, NOTA_POPULACAO);
@@ -141,6 +143,7 @@ export async function renderFornecedorPorSegmentoGrafico(
     chart.setOption(
       {
         tooltip: {
+          ...tooltipTheme(t),
           formatter: (info: unknown) => {
             const p = info as { name?: string; value?: number; data?: { ramo?: string } };
             const ramoLinha = p.data?.ramo ? `<br/>Ramo: ${escaparHtml(p.data.ramo)}` : "";
@@ -169,7 +172,7 @@ export async function renderFornecedorPorSegmentoGrafico(
               fontWeight: 600,
               fontSize: 12,
             },
-            itemStyle: { borderColor: "#fff", borderWidth: 2, gapWidth: 2 },
+            itemStyle: { borderColor: t.surface, borderWidth: 2, gapWidth: 2 },
             data: treemapData,
           },
         ],
@@ -183,6 +186,7 @@ export async function renderFornecedorPorSegmentoGrafico(
     chart.setOption(
       {
         tooltip: {
+          ...tooltipTheme(t),
           trigger: "axis",
           axisPointer: { type: "shadow" },
           formatter: (params: unknown) => {
@@ -205,15 +209,19 @@ export async function renderFornecedorPorSegmentoGrafico(
           containLabel: true,
         },
         xAxis: {
+          ...ax,
           type: "value",
           splitNumber: mobile ? 3 : 5,
           axisLabel: {
+            ...ax.axisLabel,
             formatter: (value: number) => formatarMoedaCompactaBRL(value),
           },
         },
         yAxis: {
+          ...ax,
           type: "category",
           axisLabel: {
+            ...ax.axisLabel,
             fontSize: mobile ? 11 : 12.5,
           },
           data: invertido.map((f) => truncarTexto(String(f.nm_contratado ?? f.id_contratado), maxChars)),
@@ -223,12 +231,12 @@ export async function renderFornecedorPorSegmentoGrafico(
             name: "Valor contratado",
             type: "bar",
             barMaxWidth: 24,
-            itemStyle: { color: "#1d4ed8", borderRadius: [0, 4, 4, 0] },
+            itemStyle: { color: t.primary, borderRadius: [0, 4, 4, 0] },
             label: {
               show: true,
               position: "right",
               fontSize: mobile ? 11 : 12,
-              color: "#334155",
+              color: t.textMuted,
               formatter: (params: unknown) => {
                 const p = params as { value?: number };
                 return formatarMoedaCompactaBRL(Number(p.value ?? 0));

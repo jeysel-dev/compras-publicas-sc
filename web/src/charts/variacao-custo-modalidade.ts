@@ -4,7 +4,7 @@ import type { TipoVariacao } from "./escalada-custo";
 import type { FiltroAnoIntervalo } from "./filtros";
 import { escaparHtml, formatarPercentual, truncarTexto } from "./format";
 import { criarPaginador } from "./pagination";
-import { isMobileViewport } from "./theme";
+import { axisTheme, chartTheme, isMobileViewport, tooltipTheme } from "./theme";
 
 type VariacaoCustoModalidade = components["schemas"]["VariacaoCustoModalidade"];
 
@@ -110,11 +110,13 @@ export async function renderVariacaoCustoModalidade(
   if (insight !== null) insight.textContent = montarInsight(linhas, modo);
 
   const mobile = isMobileViewport();
+  const t = chartTheme();
+  const ax = axisTheme(t);
   const alturaBarras = Math.max(380, ordenadoInvertido.length * (mobile ? 28 : 30) + 60);
   container.style.height = `${alturaBarras}px`;
   const maxChars = mobile ? 18 : 34;
 
-  const corBarra = modo === "reducao" ? "#0f766e" : "#1d4ed8";
+  const corBarra = modo === "reducao" ? t.success : t.primary;
   const borderRadius = modo === "reducao" ? [4, 0, 0, 4] : [0, 4, 4, 0];
   const labelContagem =
     modo === "acrescimo"
@@ -130,6 +132,7 @@ export async function renderVariacaoCustoModalidade(
   chart.setOption(
     {
       tooltip: {
+        ...tooltipTheme(t),
         trigger: "axis",
         axisPointer: { type: "shadow" },
         formatter: (params: unknown) => {
@@ -148,10 +151,15 @@ export async function renderVariacaoCustoModalidade(
         },
       },
       grid: { left: mobile ? 8 : 16, right: mobile ? 24 : 48, top: 12, bottom: 32, containLabel: true },
-      xAxis: { type: "value", axisLabel: { formatter: (value: number) => formatarPercentual(value) } },
+      xAxis: {
+        ...ax,
+        type: "value",
+        axisLabel: { ...ax.axisLabel, formatter: (value: number) => formatarPercentual(value) },
+      },
       yAxis: {
+        ...ax,
         type: "category",
-        axisLabel: { fontSize: mobile ? 11 : 12 },
+        axisLabel: { ...ax.axisLabel, fontSize: mobile ? 11 : 12 },
         data: ordenadoInvertido.map((l) => truncarTexto(l.nm_modalidade, maxChars)),
       },
       series: [
@@ -165,8 +173,8 @@ export async function renderVariacaoCustoModalidade(
                 markLine: {
                   silent: true,
                   symbol: "none",
-                  lineStyle: { type: "dashed", color: "#c2410c" },
-                  label: { formatter: "Ref. legal 25%", position: "insideEndTop" },
+                  lineStyle: { type: "dashed", color: t.tertiary },
+                  label: { formatter: "Ref. legal 25%", position: "insideEndTop", color: t.tertiary },
                   data: [{ xAxis: 25 }],
                 },
               }

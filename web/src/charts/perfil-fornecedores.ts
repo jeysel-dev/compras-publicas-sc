@@ -2,7 +2,7 @@ import * as echarts from "echarts";
 import type { components } from "../api-types";
 import type { FiltroAnoIntervalo } from "./filtros";
 import { formatarMoedaBRL, formatarMoedaCompactaBRL, formatarPercentual } from "./format";
-import { isMobileViewport } from "./theme";
+import { axisTheme, chartTheme, isMobileViewport, tooltipTheme } from "./theme";
 
 type PerfilFornecedores = components["schemas"]["PerfilFornecedores"];
 
@@ -52,11 +52,14 @@ export async function renderPerfilFornecedores(
   }
 
   const mobile = isMobileViewport();
+  const t = chartTheme();
+  const ax = axisTheme(t);
   const instanciaExistente = echarts.getInstanceByDom(container);
   const chart = instanciaExistente ?? echarts.init(container);
   chart.setOption(
     {
       tooltip: {
+        ...tooltipTheme(t),
         trigger: "axis",
         axisPointer: { type: "shadow" },
         formatter: (params: unknown) => {
@@ -76,14 +79,17 @@ export async function renderPerfilFornecedores(
       },
       grid: { left: 8, right: mobile ? 115 : 195, top: mobile ? 12 : 36, bottom: 36, containLabel: true },
       xAxis: {
+        ...ax,
         type: "value",
         name: mobile ? undefined : "Fornecedores",
         splitNumber: mobile ? 3 : 5,
         axisLabel: {
+          ...ax.axisLabel,
           formatter: (value: number) => value.toLocaleString("pt-BR"),
         },
       },
       yAxis: {
+        ...ax,
         type: "category",
         data: porOrdem.map((l) => l.porte_fornecedor),
       },
@@ -92,13 +98,13 @@ export async function renderPerfilFornecedores(
           name: "Quantidade de fornecedores",
           type: "bar",
           barMaxWidth: 28,
-          itemStyle: { color: "#1d4ed8", borderRadius: [0, 4, 4, 0] },
+          itemStyle: { color: t.primary, borderRadius: [0, 4, 4, 0] },
           data: porOrdem.map((l) => l.qt_fornecedores),
           label: {
             show: true,
             position: "right",
             fontSize: mobile ? 11 : 12,
-            color: "#334155",
+            color: t.textMuted,
             formatter: (params: unknown) => {
               const p = params as { dataIndex?: number };
               const item = porOrdem[p.dataIndex ?? -1];

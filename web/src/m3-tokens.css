@@ -1,0 +1,158 @@
+/* Material Design 3 — Tokens tonais leves (CSS Custom Properties)
+ * Suporta preferência do sistema (prefers-color-scheme) e alternância manual ([data-theme]).
+ */
+
+:root,
+[data-theme="light"] {
+  /* Superfícies tonais */
+  --md-sys-color-surface: #f7f9fc;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #eff3f9;
+  --md-sys-color-surface-container: #e6ecf5;
+  --md-sys-color-surface-container-high: #dde5f1;
+  --md-sys-color-surface-container-highest: #d3ddec;
+
+  /* Texto e ícones (WCAG AA >= 4.5:1) */
+  --md-sys-color-on-surface: #111827;
+  --md-sys-color-on-surface-variant: #475569;
+
+  /* Cor primária (azul institucional) */
+  --md-sys-color-primary: #1b4fd0;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #dce6ff;
+  --md-sys-color-on-primary-container: #0c2a78;
+
+  /* Contêiner secundário (navegação ativa, botões tonais) */
+  --md-sys-color-secondary-container: #dbe4f3;
+  --md-sys-color-on-secondary-container: #132a4d;
+
+  /* Acento terciário (referência legal, destaques analíticos) */
+  --md-sys-color-tertiary: #b53d0b;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #ffdfd2;
+  --md-sys-color-on-tertiary-container: #5c1b00;
+
+  /* Semânticos (séries de redução/status/alertas) */
+  --md-sys-color-success: #0f766e;
+  --md-sys-color-success-container: #d4f4ef;
+  --md-sys-color-on-success-container: #083d39;
+
+  --md-sys-color-warning-container: #fef3c7;
+  --md-sys-color-on-warning-container: #78350f;
+
+  --md-sys-color-error: #b91c1c;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #fee2e2;
+  --md-sys-color-on-error-container: #7f1d1d;
+
+  /* Divisores e bordas sutis */
+  --md-sys-color-outline: #64748b;
+  --md-sys-color-outline-variant: #cbd5e1;
+
+  /* Escala tipográfica disciplinada (3-4 passos no corpo, mínimo 13px) */
+  --md-sys-typescale-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --md-sys-typescale-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --text-sm: 0.8125rem;   /* 13px */
+  --text-body: 0.875rem;  /* 14px */
+  --text-md: 0.9375rem;   /* 15px */
+  --text-lg: 1.125rem;    /* 18px */
+  --text-display: 1.625rem; /* 26px */
+
+  /* Raios M3 */
+  --md-sys-shape-corner-sm: 8px;
+  --md-sys-shape-corner-md: 12px;
+  --md-sys-shape-corner-lg: 16px;
+  --md-sys-shape-corner-full: 9999px;
+
+  /* Transição padrão (sempre propriedades explícitas) */
+  --md-sys-motion-duration: 160ms;
+  --md-sys-motion-easing: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --md-sys-color-surface: #0d131c;
+    --md-sys-color-surface-container-lowest: #090e15;
+    --md-sys-color-surface-container-low: #141c28;
+    --md-sys-color-surface-container: #1a2433;
+    --md-sys-color-surface-container-high: #222f42;
+    --md-sys-color-surface-container-highest: #2b3a50;
+
+    --md-sys-color-on-surface: #eef2f8;
+    --md-sys-color-on-surface-variant: #a8b6cc;
+
+    --md-sys-color-primary: #8cb4ff;
+    --md-sys-color-on-primary: #08245c;
+    --md-sys-color-primary-container: #1b3878;
+    --md-sys-color-on-primary-container: #dce6ff;
+
+    --md-sys-color-secondary-container: #1e304d;
+    --md-sys-color-on-secondary-container: #d8e5fb;
+
+    --md-sys-color-tertiary: #ffb088;
+    --md-sys-color-on-tertiary: #521800;
+    --md-sys-color-tertiary-container: #5c2610;
+    --md-sys-color-on-tertiary-container: #ffdfd2;
+
+    --md-sys-color-success: #4fd1c5;
+    --md-sys-color-success-container: #13423f;
+    --md-sys-color-on-success-container: #c6f6f0;
+
+    --md-sys-color-warning-container: #332510;
+    --md-sys-color-on-warning-container: #fde68a;
+
+    --md-sys-color-error: #f87171;
+    --md-sys-color-on-error: #450a0a;
+    --md-sys-color-error-container: #5c1919;
+    --md-sys-color-on-error-container: #fee2e2;
+
+    --md-sys-color-outline: #7e90a8;
+    --md-sys-color-outline-variant: #2a374b;
+
+    color-scheme: dark;
+  }
+}
+
+[data-theme="dark"] {
+  --md-sys-color-surface: #0d131c;
+  --md-sys-color-surface-container-lowest: #090e15;
+  --md-sys-color-surface-container-low: #141c28;
+  --md-sys-color-surface-container: #1a2433;
+  --md-sys-color-surface-container-high: #222f42;
+  --md-sys-color-surface-container-highest: #2b3a50;
+
+  --md-sys-color-on-surface: #eef2f8;
+  --md-sys-color-on-surface-variant: #a8b6cc;
+
+  --md-sys-color-primary: #8cb4ff;
+  --md-sys-color-on-primary: #08245c;
+  --md-sys-color-primary-container: #1b3878;
+  --md-sys-color-on-primary-container: #dce6ff;
+
+  --md-sys-color-secondary-container: #1e304d;
+  --md-sys-color-on-secondary-container: #d8e5fb;
+
+  --md-sys-color-tertiary: #ffb088;
+  --md-sys-color-on-tertiary: #521800;
+  --md-sys-color-tertiary-container: #5c2610;
+  --md-sys-color-on-tertiary-container: #ffdfd2;
+
+  --md-sys-color-success: #4fd1c5;
+  --md-sys-color-success-container: #13423f;
+  --md-sys-color-on-success-container: #c6f6f0;
+
+  --md-sys-color-warning-container: #332510;
+  --md-sys-color-on-warning-container: #fde68a;
+
+  --md-sys-color-error: #f87171;
+  --md-sys-color-on-error: #450a0a;
+  --md-sys-color-error-container: #5c1919;
+  --md-sys-color-on-error-container: #fee2e2;
+
+  --md-sys-color-outline: #7e90a8;
+  --md-sys-color-outline-variant: #2a374b;
+
+  color-scheme: dark;
+}

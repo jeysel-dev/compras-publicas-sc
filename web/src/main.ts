@@ -37,16 +37,24 @@ import {
 } from "./charts/filtros";
 import { initNavbarToggle } from "./nav";
 import { initCoberturaAno } from "./cobertura";
+import { initThemeToggle } from "./theme-toggle";
 import "./style.css";
 
 initNavbarToggle();
 void initCoberturaAno();
 
+let redrawActiveCharts: (() => void) | null = null;
+initThemeToggle(() => {
+  redrawActiveCharts?.();
+});
+
 const page = document.body.dataset.page;
 
 if (page === "home") {
   void renderKpisResumo();
-  void renderHomeEvolucao("chart-home-evolucao");
+  const redrawHome = (): void => void renderHomeEvolucao("chart-home-evolucao");
+  redrawActiveCharts = redrawHome;
+  redrawHome();
   void renderAchadosHome();
 } else if (page === "serie-temporal") {
   let filtrosAtuais: FiltrosGrafico = {};
@@ -92,6 +100,7 @@ if (page === "home") {
     rerenderContratosTemporal();
   });
 
+  redrawActiveCharts = rerenderContratosTemporal;
   rerenderContratosTemporal();
 } else if (page === "aditivos") {
   let filtrosAtuais: FiltrosGrafico = {};
@@ -168,7 +177,8 @@ if (page === "home") {
     document.getElementById(id)?.addEventListener("click", () => {
       if (tipoVariacaoAtual === modo) return;
       tipoVariacaoAtual = modo;
-      rerenderAditivos();
+      redrawActiveCharts = rerenderAditivos;
+  rerenderAditivos();
     });
   }
 
@@ -180,7 +190,8 @@ if (page === "home") {
       ano_inicio: (document.getElementById("filtro-ano-inicio") as HTMLSelectElement | null)?.value || undefined,
       ano_fim: (document.getElementById("filtro-ano-fim") as HTMLSelectElement | null)?.value || undefined,
     };
-    rerenderAditivos();
+    redrawActiveCharts = rerenderAditivos;
+  rerenderAditivos();
   });
 
   document.getElementById("btn-limpar-aditivos")?.addEventListener("click", () => {
@@ -190,9 +201,11 @@ if (page === "home") {
     }
     filtrosAtuais = {};
     tipoVariacaoAtual = "acrescimo";
-    rerenderAditivos();
+    redrawActiveCharts = rerenderAditivos;
+  rerenderAditivos();
   });
 
+  redrawActiveCharts = rerenderAditivos;
   rerenderAditivos();
   const selectTopAditivos = document.getElementById("filtro-top-n-aditivos") as HTMLSelectElement | null;
   const rerenderTopAditivos = (): void => {
@@ -276,6 +289,7 @@ if (page === "home") {
   btnBarras?.addEventListener("click", () => setModoGrafico("barras"));
   btnTreemap?.addEventListener("click", () => setModoGrafico("treemap"));
 
+  redrawActiveCharts = rerenderFornecedores;
   rerenderFornecedores();
 } else if (page === "segmentos") {
   let filtrosAtuais: FiltroSegmentoBusca = {
@@ -409,6 +423,7 @@ if (page === "home") {
   btnAgrupada?.addEventListener("click", () => setModoTabela("agrupada"));
   btnPlana?.addEventListener("click", () => setModoTabela("plana"));
 
+  redrawActiveCharts = rerenderGrafico;
   rerenderSegmentos();
 } else if (page === "orgaos") {
   let filtrosAtuais: FiltrosGrafico = {};
@@ -453,6 +468,7 @@ if (page === "home") {
     rerenderOrgaos();
   });
 
+  redrawActiveCharts = rerenderOrgaos;
   rerenderOrgaos();
 } else if (page === "qualidade") {
   const rerenderQualidade = (filtros: FiltroAnoIntervalo): void =>

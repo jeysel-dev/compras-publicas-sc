@@ -2,7 +2,7 @@ import * as echarts from "echarts";
 import type { components } from "../api-types";
 import type { FiltroAnoIntervalo } from "./filtros";
 import { formatarMoedaBRL, formatarPercentual } from "./format";
-import { isMobileViewport } from "./theme";
+import { axisTheme, chartTheme, isMobileViewport, tooltipTheme } from "./theme";
 
 type Orgao = components["schemas"]["Orgao"];
 
@@ -59,11 +59,14 @@ export async function renderPerfilOrgaos(
   const totalOrgaos = perfis.reduce((acc, p) => acc + (contagemPorPerfil.get(p) ?? 0), 0);
 
   const mobile = isMobileViewport();
+  const t = chartTheme();
+  const ax = axisTheme(t);
   const instanciaExistente = echarts.getInstanceByDom(container);
   const chart = instanciaExistente ?? echarts.init(container);
   chart.setOption(
     {
       tooltip: {
+        ...tooltipTheme(t),
         trigger: "axis",
         axisPointer: { type: "shadow" },
         formatter: (params: unknown) => {
@@ -83,21 +86,22 @@ export async function renderPerfilOrgaos(
       },
       grid: { left: 8, right: mobile ? 84 : 130, top: mobile ? 12 : 36, bottom: 32, containLabel: true },
       xAxis: {
+        ...ax,
         type: "value",
         name: mobile ? undefined : "Órgãos",
       },
-      yAxis: { type: "category", data: perfis },
+      yAxis: { ...ax, type: "category", data: perfis },
       series: [
         {
           name: "Quantidade de órgãos",
           type: "bar",
           barMaxWidth: 28,
-          itemStyle: { color: "#1d4ed8", borderRadius: [0, 4, 4, 0] },
+          itemStyle: { color: t.primary, borderRadius: [0, 4, 4, 0] },
           label: {
             show: true,
             position: "right",
             fontSize: mobile ? 11 : 12,
-            color: "#334155",
+            color: t.textMuted,
             formatter: (params: unknown) => {
               const p = params as { dataIndex?: number };
               const perfil = perfis[p.dataIndex ?? -1];

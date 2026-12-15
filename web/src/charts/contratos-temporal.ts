@@ -3,7 +3,7 @@ import type { components } from "../api-types";
 import type { FiltrosGrafico } from "./filtros";
 import { setLegendaExclusao } from "./legend";
 import { formatarMoedaBRL, formatarMoedaCompactaBRL } from "./format";
-import { isMobileViewport } from "./theme";
+import { axisTheme, chartTheme, isMobileViewport, tooltipTheme } from "./theme";
 
 type ContratosTemporal = components["schemas"]["ContratosTemporal"];
 
@@ -36,11 +36,14 @@ function renderSazonalidadeMensal(containerId: string, serie: ContratosTemporal[
   }
 
   const mobile = isMobileViewport();
+  const t = chartTheme();
+  const ax = axisTheme(t);
   const instanciaExistente = echarts.getInstanceByDom(container);
   const chart = instanciaExistente ?? echarts.init(container);
   chart.setOption(
     {
       tooltip: {
+        ...tooltipTheme(t),
         trigger: "axis",
         axisPointer: { type: "shadow" },
         formatter: (params: unknown) => {
@@ -52,13 +55,16 @@ function renderSazonalidadeMensal(containerId: string, serie: ContratosTemporal[
       },
       grid: { left: mobile ? 8 : 24, right: 16, top: mobile ? 16 : 40, bottom: 32, containLabel: true },
       xAxis: {
+        ...ax,
         type: "category",
         data: NOMES_MES,
       },
       yAxis: {
+        ...ax,
         type: "value",
         name: mobile ? undefined : "Contratos assinados",
         axisLabel: {
+          ...ax.axisLabel,
           formatter: (value: number) => value.toLocaleString("pt-BR"),
         },
       },
@@ -67,7 +73,7 @@ function renderSazonalidadeMensal(containerId: string, serie: ContratosTemporal[
           name: "Contratos assinados",
           type: "bar",
           barMaxWidth: 36,
-          itemStyle: { color: "#1d4ed8", borderRadius: [4, 4, 0, 0] },
+          itemStyle: { color: t.primary, borderRadius: [4, 4, 0, 0] },
           data: porMes,
         },
       ],
@@ -113,6 +119,8 @@ export async function renderContratosTemporal(
   renderSazonalidadeMensal(sazonalidadeId, serie);
 
   const mobile = isMobileViewport();
+  const t = chartTheme();
+  const ax = axisTheme(t);
   const instanciaExistente = echarts.getInstanceByDom(container);
   const chart = instanciaExistente ?? echarts.init(container);
 
@@ -123,7 +131,7 @@ export async function renderContratosTemporal(
         text: "Nenhum dado encontrado para os filtros selecionados.",
         left: "center",
         top: "middle",
-        textStyle: { color: "#64748b", fontSize: 14, fontWeight: "normal" },
+        textStyle: { color: t.textMuted, fontSize: 14, fontWeight: "normal" },
       },
     });
     return;
@@ -132,6 +140,7 @@ export async function renderContratosTemporal(
   chart.setOption(
     {
       tooltip: {
+        ...tooltipTheme(t),
         trigger: "axis",
         formatter: (params: unknown) => {
           const lista = Array.isArray(params) ? params : [params];
@@ -147,13 +156,16 @@ export async function renderContratosTemporal(
       },
       grid: { left: mobile ? 8 : 24, right: 20, top: mobile ? 20 : 40, bottom: 32, containLabel: true },
       xAxis: {
+        ...ax,
         type: "category",
         data: serie.map(periodoLabel),
       },
       yAxis: {
+        ...ax,
         type: "value",
         name: mobile ? undefined : "Valor atual (R$)",
         axisLabel: {
+          ...ax.axisLabel,
           formatter: (value: number) => formatarMoedaCompactaBRL(value),
         },
       },
@@ -163,12 +175,12 @@ export async function renderContratosTemporal(
           type: "line",
           smooth: true,
           showSymbol: false,
-          lineStyle: { color: "#1d4ed8", width: 2 },
-          itemStyle: { color: "#1d4ed8" },
+          lineStyle: { color: t.primary, width: 2 },
+          itemStyle: { color: t.primary },
           areaStyle: {
             color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-              { offset: 0, color: "rgba(29, 78, 216, 0.20)" },
-              { offset: 1, color: "rgba(29, 78, 216, 0.01)" },
+              { offset: 0, color: t.areaStart },
+              { offset: 1, color: t.areaEnd },
             ]),
           },
           data: serie.map((item) => (item.vl_total_atual == null ? null : Number(item.vl_total_atual))),

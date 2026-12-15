@@ -2,7 +2,7 @@ import * as echarts from "echarts";
 import type { components } from "../api-types";
 import { somarValorPorAno } from "./evolucao-anual";
 import { formatarMoedaBRL, formatarMoedaCompactaBRL } from "./format";
-import { isMobileViewport } from "./theme";
+import { axisTheme, chartTheme, isMobileViewport, tooltipTheme } from "./theme";
 
 type ContratosTemporal = components["schemas"]["ContratosTemporal"];
 
@@ -22,23 +22,29 @@ export async function renderHomeEvolucao(containerId: string): Promise<void> {
   const anos = Array.from(porAno.keys()).sort((a, b) => a - b);
   const valores = anos.map((ano) => porAno.get(ano) ?? 0);
   const mobile = isMobileViewport();
+  const t = chartTheme();
+  const ax = axisTheme(t);
 
   const instanciaExistente = echarts.getInstanceByDom(container);
   const chart = instanciaExistente ?? echarts.init(container);
   chart.setOption(
     {
       tooltip: {
+        ...tooltipTheme(t),
         trigger: "axis",
         valueFormatter: (value: number | string) => formatarMoedaBRL(Number(value)),
       },
       grid: { left: mobile ? 8 : 24, right: 16, top: 20, bottom: 28, containLabel: true },
       xAxis: {
+        ...ax,
         type: "category",
         data: anos.map(String),
       },
       yAxis: {
+        ...ax,
         type: "value",
         axisLabel: {
+          ...ax.axisLabel,
           formatter: (value: number) => formatarMoedaCompactaBRL(value),
         },
       },
@@ -47,7 +53,7 @@ export async function renderHomeEvolucao(containerId: string): Promise<void> {
           name: "Valor contratado",
           type: "bar",
           barMaxWidth: 44,
-          itemStyle: { color: "#1d4ed8", borderRadius: [4, 4, 0, 0] },
+          itemStyle: { color: t.primary, borderRadius: [4, 4, 0, 0] },
           data: valores,
         },
       ],
