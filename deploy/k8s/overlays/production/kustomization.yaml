@@ -20,4 +20,4 @@ replicas:
 images:
   - name: ghcr.io/jeysel/compras-publicas-sc/compras-publicas-api
     newName: ghcr.io/jeysel/compras-publicas-sc/compras-publicas-api
-    newTag: "7ee6d80"
+    newTag: "9de5b32"
