@@ -23,8 +23,6 @@ spec:
           port: 53
     - to:
         - ipBlock:
-            cidr: 172.18.0.2/32
-        - ipBlock:
             cidr: 10.42.0.1/32
       ports:
         - protocol: TCP
