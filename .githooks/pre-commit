@@ -14,7 +14,12 @@ FOUND=0
 
 # IPs genéricos/reservados que não identificam infra real (binds de servidor
 # local, loopback) — não bloqueiam por si só; ver RFC 5737/6890.
-ALLOWED_IPS='^(0\.0\.0\.0|127\.0\.0\.1|255\.255\.255\.255)$'
+# Também liberados (18/12/2026, decisão do dono): os resolvedores públicos da
+# Cloudflare (1.1.1.1, 1.0.0.1: alvo fixo do initContainer espera-networkpolicy,
+# spec 050) e as faixas privadas da RFC 1918 (10/8, 172.16/12, 192.168/16:
+# endereços internos, não roteáveis, que não identificam o servidor). O IP
+# público do servidor continua bloqueado.
+ALLOWED_IPS='^(0\.0\.0\.0|127\.0\.0\.1|255\.255\.255\.255|1\.1\.1\.1|1\.0\.0\.1|10\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]{1,3}\.[0-9]{1,3}|192\.168\.[0-9]{1,3}\.[0-9]{1,3})$'
 
 check_pattern() {
   local label="$1"
