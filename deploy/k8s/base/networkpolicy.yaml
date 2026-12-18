@@ -1,6 +1,8 @@
 # Egress restrito ao necessário para o pod `app: compras-publicas-api`:
 # DNS (kube-system) e PostgreSQL na rede privada (porta 5432).
 # A API não realiza chamadas HTTPS externas próprias.
+# NÃO liberar a porta 80 para fora: o initContainer espera-networkpolicy
+# (spec 050) só libera o app quando a porta 80 está bloqueada.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

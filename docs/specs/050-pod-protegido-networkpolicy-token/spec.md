@@ -1,6 +1,6 @@
 # Spec 050 — Pod protegido desde a subida: espera da NetworkPolicy, token só onde precisa, saída mínima
 
-Status: rascunho
+Status: aprovada em 2026-12-18
 
 A linha 3 passa a `Status: aprovada em AAAA-MM-DD` quando o dono aprovar.
 
