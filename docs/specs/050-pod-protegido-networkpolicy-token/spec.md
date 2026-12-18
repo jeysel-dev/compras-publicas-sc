@@ -72,3 +72,11 @@ initContainers:
 ## Pendências registradas
 
 - Nenhuma.
+
+## Execução
+
+18/12/2026, aprovada pelo dono.
+- Commit `62db9cc` com push na `main` (só `deploy/` e `docs/`, sem CI; imagem inalterada `9de5b32`).
+- Staging (sync automático): `Synced`/`Healthy` na revisão `62db9cc`; pod novo `Running`, log do `initContainer` "networkpolicy ativa apos 1 tentativas", sem volume de token, `/health` 200.
+- Produção (sync manual no Argo CD, revisão `62db9cc`): operação `Succeeded`, `Synced`/`Healthy`, rollout dos 2 pods concluído; nos dois, espera liberada na 1ª tentativa, sem volume de token, `/health` 200.
+- Aceite cumprido; a spec pode fechar.
